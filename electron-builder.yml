@@ -25,6 +25,7 @@ linux:
       arch:
         - x64
   executableName: sundaze
+  syncDesktopName: true
   artifactName: ${name}_${version}_${arch}.${ext}
   category: AudioVideo
   synopsis: Offline music player for your local collection
@@ -38,4 +39,3 @@ linux:
       Name: Sundaze
       Comment: Offline music player
       Categories: AudioVideo;Audio;Player;
-      StartupWMClass: Sundaze

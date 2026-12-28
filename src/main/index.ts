@@ -104,7 +104,7 @@ if (!hasSingleInstanceLock) {
 
       database = openDatabase()
       registerIpcHandlers(database)
-      registerMediaProtocol()
+      registerMediaProtocol(database)
       installNetworkGuard()
 
       mainWindow = createMainWindow()
