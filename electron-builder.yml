@@ -1,0 +1,41 @@
+appId: app.sundaze.player
+productName: Sundaze
+copyright: Copyright © 2026 Sundaze
+
+directories:
+  buildResources: build
+  output: release/${version}
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: drizzle
+    to: drizzle
+    filter:
+      - "**/*"
+
+asarUnpack:
+  - node_modules/better-sqlite3/**/*
+
+linux:
+  target:
+    - target: deb
+      arch:
+        - x64
+  executableName: sundaze
+  artifactName: ${name}_${version}_${arch}.${ext}
+  category: AudioVideo
+  synopsis: Offline music player for your local collection
+  description: >-
+    Sundaze is a quiet, offline music player for Ubuntu. Add MP3 files or
+    folders, build playlists, and listen without an internet connection.
+  maintainer: Sundaze <hello@sundaze.app>
+  icon: build/icon.png
+  desktop:
+    entry:
+      Name: Sundaze
+      Comment: Offline music player
+      Categories: AudioVideo;Audio;Player;
+      StartupWMClass: Sundaze
