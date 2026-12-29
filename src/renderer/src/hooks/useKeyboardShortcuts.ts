@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 
 import { usePlayerStore } from "@/stores/usePlayerStore"
+import { useUiStore } from "@/stores/useUiStore"
 
 const SEEK_STEP_SECONDS = 5
 const VOLUME_STEP = 0.05
@@ -42,6 +43,7 @@ function hasOpenOverlay(target: EventTarget | null): boolean {
  *   ← / →            seek back / forward 5 seconds
  *   Ctrl + ← / →     previous / next song
  *   ↑ / ↓            volume up / down
+ *   Ctrl + K         open search
  *
  * Ignored while typing in any text field, and while dialogs or menus are open.
  */
@@ -61,6 +63,13 @@ export function useKeyboardShortcuts(): void {
       const player = usePlayerStore.getState()
 
       if (event.ctrlKey) {
+        if (event.key.toLowerCase() === "k") {
+          event.preventDefault()
+          if (!event.repeat) {
+            useUiStore.getState().openSearch()
+          }
+          return
+        }
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.preventDefault()
           if (event.repeat) {

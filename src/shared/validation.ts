@@ -18,6 +18,11 @@ export const removeSongsInputSchema = z.object({
   songIds: z.array(z.number().int().positive()).min(1).max(10000),
 })
 
+export const setFavoriteInputSchema = z.object({
+  songId: z.number().int().positive(),
+  favorite: z.boolean(),
+})
+
 export const playlistNameSchema = z.string().trim().min(1).max(60)
 
 export const idInputSchema = z.object({

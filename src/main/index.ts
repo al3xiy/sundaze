@@ -1,5 +1,6 @@
 import { join } from "node:path"
 import { app, BrowserWindow, dialog, Menu } from "electron"
+import { IPC_CHANNELS } from "../shared/channels"
 import { openDatabase, type DatabaseHandle } from "./db"
 import { registerIpcHandlers } from "./ipc/register"
 import {
@@ -30,12 +31,9 @@ function createMainWindow(): BrowserWindow {
     // the actual colors for the active theme as soon as it mounts.
     backgroundColor: "#0a0b0e",
     autoHideMenuBar: true,
-    titleBarStyle: "hidden",
-    titleBarOverlay: {
-      color: "#0a0b0e",
-      symbolColor: "#abeef9",
-      height: 52,
-    },
+    // Frameless window: the app's own top navbar supplies the drag region and
+    // the minimize / maximize / close controls.
+    frame: false,
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       contextIsolation: true,
@@ -50,6 +48,14 @@ function createMainWindow(): BrowserWindow {
   window.once("ready-to-show", () => {
     window.show()
   })
+
+  const sendMaximizedState = (maximized: boolean) => {
+    if (!window.webContents.isDestroyed()) {
+      window.webContents.send(IPC_CHANNELS.windowMaximizedChanged, maximized)
+    }
+  }
+  window.on("maximize", () => sendMaximizedState(true))
+  window.on("unmaximize", () => sendMaximizedState(false))
 
   // Never open new windows or navigate away from the bundled renderer.
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }))

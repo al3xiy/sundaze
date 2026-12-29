@@ -18,6 +18,7 @@ interface LibraryState {
   addFolder: () => Promise<void>
   importDropped: (files: readonly unknown[]) => Promise<void>
   removeSongs: (songIds: number[]) => Promise<number>
+  setFavorite: (songId: number, favorite: boolean) => Promise<void>
   markMissing: (songId: number) => void
 }
 
@@ -119,6 +120,22 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
           .loadPlaylist(playlistStore.activePlaylistId)
       }
       return removed
+    },
+    setFavorite: async (songId, favorite) => {
+      try {
+        const result = await window.sundaze.library.setFavorite({
+          songId,
+          favorite,
+        })
+        set((state) => ({
+          songs: state.songs.map((song) =>
+            song.id === songId ? { ...song, favorite: result.favorite } : song
+          ),
+        }))
+        usePlaylistStore.getState().updateSongFavorite(songId, result.favorite)
+      } catch (error) {
+        useToastStore.getState().push(getErrorMessage(error), "error")
+      }
     },
     markMissing: (songId) => {
       set((state) => ({

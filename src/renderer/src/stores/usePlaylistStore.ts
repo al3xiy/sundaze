@@ -20,6 +20,7 @@ interface PlaylistState {
   deletePlaylist: (playlistId: number) => Promise<void>
   addSong: (playlistId: number, songId: number) => Promise<AddSongResult>
   removeSong: (playlistId: number, songId: number) => Promise<void>
+  updateSongFavorite: (songId: number, favorite: boolean) => void
 }
 
 export const usePlaylistStore = create<PlaylistState>((set, get) => {
@@ -125,6 +126,20 @@ export const usePlaylistStore = create<PlaylistState>((set, get) => {
     removeSong: async (playlistId, songId) => {
       await window.sundaze.playlists.removeSong({ playlistId, songId })
       await Promise.all([refreshLists(), refreshActive(playlistId)])
+    },
+    updateSongFavorite: (songId, favorite) => {
+      const active = get().activePlaylist
+      if (!active) {
+        return
+      }
+      set({
+        activePlaylist: {
+          ...active,
+          songs: active.songs.map((song) =>
+            song.id === songId ? { ...song, favorite } : song
+          ),
+        },
+      })
     },
   }
 })

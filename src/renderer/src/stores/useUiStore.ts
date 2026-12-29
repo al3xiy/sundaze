@@ -4,6 +4,7 @@ export type AppView =
   | { type: "library" }
   | { type: "albums" }
   | { type: "album"; albumId: string }
+  | { type: "favorites" }
   | { type: "playlist"; playlistId: number }
   | { type: "now-playing" }
   | { type: "settings" }
@@ -29,6 +30,7 @@ interface UiState {
   playlistDialog: PlaylistDialog | null
   addSongsPlaylistId: number | null
   confirmDialog: ConfirmRequest | null
+  searchOpen: boolean
   setView: (view: AppView) => void
   openPlaylistDialog: (dialog: PlaylistDialog) => void
   closePlaylistDialog: () => void
@@ -36,6 +38,8 @@ interface UiState {
   closeAddSongs: () => void
   openConfirm: (request: ConfirmRequest) => void
   closeConfirm: () => void
+  openSearch: () => void
+  closeSearch: () => void
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -44,6 +48,7 @@ export const useUiStore = create<UiState>((set) => ({
   playlistDialog: null,
   addSongsPlaylistId: null,
   confirmDialog: null,
+  searchOpen: false,
   setView: (view) =>
     set(view.type === "now-playing" ? { view } : { view, returnView: view }),
   openPlaylistDialog: (playlistDialog) => set({ playlistDialog }),
@@ -52,4 +57,6 @@ export const useUiStore = create<UiState>((set) => ({
   closeAddSongs: () => set({ addSongsPlaylistId: null }),
   openConfirm: (confirmDialog) => set({ confirmDialog }),
   closeConfirm: () => set({ confirmDialog: null }),
+  openSearch: () => set({ searchOpen: true }),
+  closeSearch: () => set({ searchOpen: false }),
 }))

@@ -2,12 +2,13 @@ import { useMemo } from "react"
 import {
   RiAddLine,
   RiAlbumLine,
+  RiHeartFill,
+  RiHeartLine,
   RiMusicLine,
   RiPlayListLine,
   RiSettings3Line,
 } from "@remixicon/react"
 
-import { SunMark } from "@/components/brand/SunMark"
 import { buildAlbums } from "@/lib/albums"
 import { cn } from "@/lib/utils"
 import { useLibraryStore } from "@/stores/useLibraryStore"
@@ -30,21 +31,19 @@ export function Sidebar({ version }: SidebarProps) {
   const playlists = usePlaylistStore((state) => state.playlists)
   const trackCount = songs.length
   const albumCount = useMemo(() => buildAlbums(songs).length, [songs])
+  const favoriteCount = useMemo(
+    () => songs.filter((song) => song.favorite).length,
+    [songs]
+  )
 
   const isLibrary = view.type === "library"
   const isAlbums = view.type === "albums" || view.type === "album"
+  const isFavorites = view.type === "favorites"
   const isSettings = view.type === "settings"
 
   return (
-    <aside className="relative z-10 flex w-[260px] shrink-0 flex-col border-r border-line px-5 pt-[62px] pb-5">
-      <div className="flex items-center gap-3 px-3 select-none">
-        <SunMark />
-        <span className="font-display text-[23px] leading-none font-light tracking-[-0.025em] text-ink">
-          Sundaze
-        </span>
-      </div>
-
-      <nav className="mt-14" aria-label="Collection">
+    <aside className="relative z-10 flex w-[260px] shrink-0 flex-col border-r border-line px-5 pt-7 pb-5">
+      <nav className="mt-0" aria-label="Collection">
         <p className="px-4 text-[10px] font-medium tracking-[0.26em] text-faint uppercase">
           Collection
         </p>
@@ -119,13 +118,45 @@ export function Sidebar({ version }: SidebarProps) {
           </button>
         </div>
 
+        <button
+          type="button"
+          onClick={() => setView({ type: "favorites" })}
+          aria-current={isFavorites ? "page" : undefined}
+          className={cn(
+            "group mt-3 flex w-full shrink-0 items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-[13.5px] transition-all duration-300 ease-silk outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            isFavorites ? ACTIVE_ITEM : INACTIVE_ITEM
+          )}
+        >
+          {favoriteCount > 0 ? (
+            <RiHeartFill
+              className={cn(
+                "size-[16px] shrink-0 transition-colors duration-300",
+                isFavorites ? "text-ink" : "text-sun"
+              )}
+            />
+          ) : (
+            <RiHeartLine
+              className={cn(
+                "size-[16px] shrink-0 transition-colors duration-300",
+                isFavorites ? "text-ink" : "text-faint group-hover:text-ink"
+              )}
+            />
+          )}
+          <span className="min-w-0 flex-1 truncate font-light tracking-[0.01em]">
+            Favourites
+          </span>
+          <span className="text-[10.5px] font-light text-faint tabular-nums">
+            {favoriteCount}
+          </span>
+        </button>
+
         {playlists.length === 0 ? (
-          <p className="mt-4 max-w-[170px] px-4 text-[13px] leading-relaxed font-light text-faint">
+          <p className="mt-3 max-w-[170px] px-4 text-[13px] leading-relaxed font-light text-faint">
             Your playlists will gather here.
           </p>
         ) : (
           <div
-            className="scroll-area mt-2.5 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-0.5"
+            className="scroll-area mt-1.5 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-0.5"
             aria-label="Playlists"
           >
             {playlists.map((playlist) => {
@@ -194,7 +225,7 @@ export function Sidebar({ version }: SidebarProps) {
             On this device
           </span>
           <span className="font-light tracking-[0.06em] text-faint tabular-nums">
-            v{version ?? "1.2.0"}
+            v{version ?? "1.3.0"}
           </span>
         </div>
       </div>
