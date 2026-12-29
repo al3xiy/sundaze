@@ -219,6 +219,17 @@
   }
 }
 
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .animate-rise {
   animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -239,11 +250,16 @@
   animation: eq-bounce 0.9s ease-in-out infinite;
 }
 
+.animate-drop-in {
+  animation: drop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-sun,
   .animate-track-in,
   .animate-toast-in,
+  .animate-drop-in,
   .eq-bar {
     animation: none !important;
   }

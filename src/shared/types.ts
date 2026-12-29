@@ -18,7 +18,10 @@ export interface Song {
 
 export interface ImportResult {
   added: number
+  /** MP3 files that were already in the library. */
   skipped: number
+  /** Explicitly dropped files that are not MP3s. */
+  ignored: number
   failed: number
 }
 
@@ -50,6 +53,12 @@ export interface SundazeApi {
     addFiles: () => Promise<ImportResult | null>
     /** Opens a native folder picker. Resolves to null when the dialog is cancelled. */
     addFolder: () => Promise<ImportResult | null>
+    /**
+     * Indexes MP3 files or folders dropped onto the window. The preload turns
+     * DOM File objects into real paths via Electron's webUtils, so no paths
+     * ever need to be read from the page.
+     */
+    importDropped: (files: readonly unknown[]) => Promise<ImportResult>
   }
   playlists: {
     list: () => Promise<Playlist[]>

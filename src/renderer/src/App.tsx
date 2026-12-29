@@ -2,12 +2,14 @@ import { useEffect, useState } from "react"
 import type { AppInfo } from "@shared/types"
 
 import { LibraryView } from "@/components/library/LibraryView"
+import { DropOverlay } from "@/components/layout/DropOverlay"
 import { PlayerDock } from "@/components/layout/PlayerDock"
 import { Sidebar } from "@/components/layout/Sidebar"
 import { Toaster } from "@/components/layout/Toaster"
 import { AddSongsDialog } from "@/components/playlists/AddSongsDialog"
 import { PlaylistDialogs } from "@/components/playlists/PlaylistDialogs"
 import { PlaylistView } from "@/components/playlists/PlaylistView"
+import { useFileDrop } from "@/hooks/useFileDrop"
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts"
 import { useLibraryStore } from "@/stores/useLibraryStore"
 import { usePlaylistStore } from "@/stores/usePlaylistStore"
@@ -16,8 +18,10 @@ import { useUiStore } from "@/stores/useUiStore"
 export function App() {
   const view = useUiStore((state) => state.view)
   const loadLibrary = useLibraryStore((state) => state.load)
+  const importing = useLibraryStore((state) => state.importing)
   const loadPlaylists = usePlaylistStore((state) => state.loadPlaylists)
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null)
+  const isDraggingFiles = useFileDrop()
 
   useKeyboardShortcuts()
 
@@ -94,6 +98,10 @@ export function App() {
       </div>
 
       <PlayerDock />
+
+      {isDraggingFiles || importing === "drop" ? (
+        <DropOverlay importing={importing === "drop"} />
+      ) : null}
 
       <PlaylistDialogs />
       <AddSongsDialog />

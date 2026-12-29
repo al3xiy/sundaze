@@ -56,6 +56,8 @@ function fallbackTitle(filePath: string): string {
 
 type ImportOutcome = "added" | "skipped" | "failed"
 
+// Non-MP3 inputs handed directly to importMp3Paths are reported as `ignored`.
+
 async function importSingleFile(
   database: DatabaseHandle,
   filePath: string
@@ -175,7 +177,7 @@ export async function importMp3Paths(
   database: DatabaseHandle,
   paths: string[]
 ): Promise<ImportResult> {
-  const result: ImportResult = { added: 0, skipped: 0, failed: 0 }
+  const result: ImportResult = { added: 0, skipped: 0, ignored: 0, failed: 0 }
   const scanErrors: ScanErrors = { count: 0 }
   const candidates: string[] = []
 
@@ -196,10 +198,10 @@ export async function importMp3Paths(
       if (isMp3Path(absolutePath)) {
         candidates.push(absolutePath)
       } else {
-        result.skipped += 1
+        result.ignored += 1
       }
     } else {
-      result.skipped += 1
+      result.ignored += 1
     }
   }
 

@@ -4,6 +4,7 @@ import type { AppInfo, ImportResult } from "../../shared/types"
 import {
   createPlaylistInputSchema,
   idInputSchema,
+  importPathsInputSchema,
   noInputSchema,
   playlistSongInputSchema,
   renamePlaylistInputSchema,
@@ -83,6 +84,11 @@ export function registerIpcHandlers(database: DatabaseHandle): void {
   )
   registerHandler(IPC_CHANNELS.libraryAddFolder, noInputSchema, () =>
     addFolder(database)
+  )
+  registerHandler(
+    IPC_CHANNELS.libraryImportPaths,
+    importPathsInputSchema,
+    ({ paths }) => importMp3Paths(database, paths)
   )
 
   registerHandler(IPC_CHANNELS.playlistsList, noInputSchema, () =>

@@ -131,9 +131,10 @@ export function LibraryView() {
           <h2 className="relative mt-4 font-display text-[32px] leading-none font-extralight tracking-[-0.035em] text-ink">
             Nothing here yet.
           </h2>
-          <p className="relative mt-2.5 max-w-[440px] text-[13px] leading-[1.65] font-light tracking-[0.005em] text-muted-ink">
-            Add a few MP3s and they&apos;ll settle in right here. Sundaze plays
-            files from where they live — nothing is copied or uploaded.
+          <p className="relative mt-2.5 max-w-[450px] text-[13px] leading-[1.65] font-light tracking-[0.005em] text-muted-ink">
+            Add a few MP3s — or drag files and folders onto this window — and
+            they&apos;ll settle in right here. Sundaze plays them from where
+            they live; nothing is copied or sent anywhere.
           </p>
 
           <div className="relative mt-4 inline-flex items-center gap-2.5 rounded-full border border-line bg-white/70 px-4 py-1.5 text-[9.5px] font-medium tracking-[0.22em] text-muted-ink uppercase">

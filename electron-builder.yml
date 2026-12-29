@@ -38,4 +38,3 @@ linux:
     entry:
       Name: Sundaze
       Comment: Offline music player
-      Categories: AudioVideo;Audio;Player;

@@ -8,8 +8,11 @@ the network.
 
 ## Features
 
-- **Add music** — pick individual MP3 files or a whole folder (recursive) from
-  native file pickers. `.mp3` matching is case-insensitive, so `.MP3` works too.
+- **Upload / add music** — pick individual MP3 files or a whole folder
+  (recursive) from native file pickers, or simply drag and drop MP3 files or
+  folders onto the app window. `.mp3` matching is case-insensitive, so `.MP3`
+  works too. Uploaded libraries persist across restarts and across dev and
+  packaged runs.
 - **Library** — every song with its title, artist, album and duration, read
   from MP3 tags with [music-metadata](https://github.com/Borewit/music-metadata).
   Missing tags fall back to the filename (without extension) and
@@ -106,8 +109,12 @@ pnpm dev
 ## Using Sundaze
 
 1. Launch the app with `pnpm dev` (or install the `.deb`, see below).
-2. In **Library**, choose **Add files** to select one or more MP3s, or
-   **Add folder** to scan a folder and all its subfolders.
+2. **Upload music** in any of three ways:
+   - **Add files** — pick one or more MP3s in the native file picker.
+   - **Add folder** — pick a folder; every `.mp3` / `.MP3` inside it and its
+     subfolders is indexed.
+   - **Drag and drop** — drag MP3 files or folders from your file manager onto
+     the window and drop them on the “Drop to upload music” card.
 3. Click a row (or the play icon that appears on hover) to play it. Use the
    bottom dock for play/pause, previous, next, seeking and volume.
 4. Click the playlist icon on the right side of a library row to add that song
@@ -115,6 +122,18 @@ pnpm dev
 5. Click **+** next to **Playlists** in the sidebar to create an empty playlist.
    Inside a playlist use **Add songs** to pick tracks, the pencil to rename, the
    bin to delete, and the **×** on a row to remove a song from the playlist.
+
+### What “upload” means here
+
+Sundaze is offline and follows a “store the path, don’t copy the file” model.
+Uploading a song indexes its metadata and absolute path into the local SQLite
+database; the MP3 itself stays wherever it lives on disk and is never copied
+into the app, bundled into the `.deb`, or sent to a server. Once uploaded, the
+song is part of your library every time you launch Sundaze — `pnpm dev` and the
+installed `.deb` read the same per-user database at
+`~/.config/Sundaze/sundaze.db` on Ubuntu. Keep the original files at their
+paths so they remain playable; if a file moves, its row becomes **File missing**
+and you can re-add it from its new location.
 
 Songs removed from a playlist, or in a deleted playlist, stay in your library.
 Library files are never modified, moved or copied. The library is sorted
@@ -136,7 +155,7 @@ alphabetically by title; playlist order is the order songs were added.
 │  IPC handlers ──► library service (music-metadata + import)                  │
 │               ──► playlist service ──► Drizzle ──► better-sqlite3            │
 │  sundaze:// protocol handler ──► library lookup ──► Range-aware file stream  │
-│  Native file/folder pickers (dialog.showOpenDialog)                          │
+│  Native pickers (dialog.showOpenDialog) + dropped paths (webUtils → IPC)     │
 │  SQLite file: app.getPath("userData")/sundaze.db                             │
 │  Migrations: ./drizzle (dev) · resources/drizzle (packaged)                  │
 └──────────────────────────────────────────────────────────────────────────────┘
@@ -147,7 +166,10 @@ alphabetically by title; playlist order is the order songs were added.
   purpose-built async functions only.
 - **No file paths in the renderer.** Songs are referenced by database id.
   Playback uses `sundaze://track/<id>`; the protocol handler checks the library
-  table and streams the file from its original path.
+  table and streams the file from its original path. For drag-and-drop the
+  sandboxed preload uses Electron's `webUtils.getPathForFile` on DOM `File`
+  objects and forwards only the resulting path list to a Zod-validated IPC
+  handler, so pages never gain filesystem access.
 - **Range streaming.** `sundaze://track/<id>` supports `GET`/`HEAD`, single byte
   ranges (`bytes=start-end`, `bytes=start-`, `bytes=-suffix`), returns `206
 Partial Content` with `Content-Range`/`Accept-Ranges`, `416` for invalid
@@ -183,12 +205,12 @@ src/
 │  └─ src/
 │     ├─ App.tsx                 # shell, view switching, overlays, focus refresh
 │     ├─ components/ui/          # shadcn-style Button, Slider, Dialog, Input, DropdownMenu
-│     ├─ components/layout/      # Sidebar, PlayerDock, Toaster
+│     ├─ components/layout/      # Sidebar, PlayerDock, Toaster, DropOverlay
 │     ├─ components/library/     # LibraryView, SongTable
 │     ├─ components/playlists/   # PlaylistView, PlaylistDialogs, AddSongsDialog
 │     ├─ components/player/      # NowPlayingBars
 │     ├─ components/brand/       # SunMark
-│     ├─ hooks/                  # useKeyboardShortcuts
+│     ├─ hooks/                  # useKeyboardShortcuts, useFileDrop
 │     ├─ stores/                 # Zustand: ui, library, playlists, player, toast
 │     ├─ lib/                    # cn(), formatters, error helper
 │     └─ index.css               # Tailwind v4 theme, fonts, motion
@@ -329,28 +351,34 @@ yourself.
 2. **Add folder** — choose a folder containing `.mp3` and `.MP3` files in
    subfolders. A toast reports how many songs were added and the table lists
    them with title, artist, album and duration.
-3. Click a row — playback starts, the dock shows the song, play turns into
+3. **Drag and drop** — drag MP3 files from your file manager onto the window.
+   The upload card appears while dragging; dropping adds the songs without
+   copying them. Re-dropping the same files reports that they are already in
+   your library; non-MP3 files are ignored.
+4. Click a row — playback starts, the dock shows the song, play turns into
    pause, the active row shows moving bars, and the title updates.
-4. **Add files** — select an untagged MP3; its title falls back to the filename
+5. **Add files** — select an untagged MP3; its title falls back to the filename
    and artist/album show `Unknown artist` / `Unknown album`.
-5. Use the dock and shortcuts: `Space`, `←`/`→` (±5 s), `Ctrl`+`←`/`→`,
+6. Use the dock and shortcuts: `Space`, `←`/`→` (±5 s), `Ctrl`+`←`/`→`,
    `↑`/`↓` volume. Open a dialog and type in a text field — shortcuts must not
    fire while typing.
-6. **Playlists** — create with the sidebar `+`, rename, delete, add songs via
+7. **Playlists** — create with the sidebar `+`, rename, delete, add songs via
    **Add songs**, via the library row menu, and remove with the row `×`.
-7. Reload or restart the app — library, playlists and volume persist; playback
-   starts idle after a restart.
-8. Rename an indexed MP3 on disk, focus the window (click back into it): its
+8. Reload or restart the app — uploaded library, playlists and volume persist;
+   playback starts idle after a restart.
+9. Rename an indexed MP3 on disk, focus the window (click back into it): its
    row shows **File missing**, is disabled, and no longer counts toward total
    duration. Rename it back and focus again to restore it.
-9. `pnpm typecheck && pnpm lint && pnpm build` should pass.
-10. Install the `.deb`, launch it, confirm the DB is created/migrated in
-    `~/.config/Sundaze/sundaze.db`, and repeat steps 2–8.
+10. `pnpm typecheck && pnpm lint && pnpm build` should pass.
+11. Install the `.deb`, launch it, confirm the DB is created/migrated in
+    `~/.config/Sundaze/sundaze.db`, and confirm the songs uploaded earlier are
+    already listed and playable (and add/upload more via picker or drop).
 
 ## Scope & known limits
 
-- MP3 only (v1). Other formats and `.mp3`-named non-MP3 files fail gracefully
-  and are counted as unreadable during import.
+- MP3 only (v1). Non-MP3 files dropped directly are ignored with a toast;
+  `.mp3`-named files that cannot be decoded fail gracefully and are counted as
+  unreadable during import.
 - No embedded cover art, lyrics, search-in-library, shuffle, repeat or
   playlists reordering in v1.
 - Removing an indexed song from the library is not a v1 feature; deleting or

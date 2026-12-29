@@ -3,6 +3,10 @@ import { z } from "zod"
 /** Channels that take no arguments still validate that nothing was passed. */
 export const noInputSchema = z.undefined()
 
+export const importPathsInputSchema = z.object({
+  paths: z.array(z.string().min(1).max(4096)).min(1).max(5000),
+})
+
 export const playlistNameSchema = z.string().trim().min(1).max(60)
 
 export const idInputSchema = z.object({

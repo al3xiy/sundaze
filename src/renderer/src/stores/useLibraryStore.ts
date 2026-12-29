@@ -5,7 +5,7 @@ import { getErrorMessage, pluralize } from "@/lib/format"
 import { useToastStore, type ToastTone } from "@/stores/useToastStore"
 
 type LibraryStatus = "idle" | "loading" | "ready" | "error"
-export type ImportKind = "files" | "folder"
+export type ImportKind = "files" | "folder" | "drop"
 
 interface LibraryState {
   songs: Song[]
@@ -15,6 +15,7 @@ interface LibraryState {
   load: () => Promise<void>
   addFiles: () => Promise<void>
   addFolder: () => Promise<void>
+  importDropped: (files: readonly unknown[]) => Promise<void>
   markMissing: (songId: number) => void
 }
 
@@ -22,9 +23,9 @@ function describeImport(result: ImportResult): {
   message: string
   tone: ToastTone
 } {
-  const { added, skipped, failed } = result
+  const { added, skipped, ignored, failed } = result
 
-  if (added === 0 && skipped === 0 && failed === 0) {
+  if (added === 0 && skipped === 0 && ignored === 0 && failed === 0) {
     return { message: "No MP3 files were found.", tone: "info" }
   }
 
@@ -35,6 +36,9 @@ function describeImport(result: ImportResult): {
   if (skipped > 0) {
     parts.push(`${skipped} already in your library`)
   }
+  if (ignored > 0) {
+    parts.push(`${ignored} non-MP3 ${pluralize(ignored, "file")} ignored`)
+  }
   if (failed > 0) {
     parts.push(`${failed} couldn't be read`)
   }
@@ -44,17 +48,17 @@ function describeImport(result: ImportResult): {
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => {
-  const runImport = async (kind: ImportKind) => {
+  const runImport = async (
+    kind: ImportKind,
+    action: () => Promise<ImportResult | null>
+  ) => {
     if (get().importing) {
       return
     }
 
     set({ importing: kind })
     try {
-      const result =
-        kind === "files"
-          ? await window.sundaze.library.addFiles()
-          : await window.sundaze.library.addFolder()
+      const result = await action()
 
       if (!result) {
         return
@@ -91,8 +95,11 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
         useToastStore.getState().push("Couldn't load your library.", "error")
       }
     },
-    addFiles: () => runImport("files"),
-    addFolder: () => runImport("folder"),
+    addFiles: () => runImport("files", () => window.sundaze.library.addFiles()),
+    addFolder: () =>
+      runImport("folder", () => window.sundaze.library.addFolder()),
+    importDropped: (files) =>
+      runImport("drop", () => window.sundaze.library.importDropped(files)),
     markMissing: (songId) => {
       set((state) => ({
         songs: state.songs.map((song) =>
