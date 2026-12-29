@@ -19,6 +19,8 @@ export const songs = sqliteTable(
     album: text("album"),
     durationSeconds: real("duration_seconds").notNull().default(0),
     trackNumber: integer("track_number"),
+    favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
+    favoritedAt: integer("favorited_at", { mode: "timestamp_ms" }),
     addedAt: integer("added_at", { mode: "timestamp_ms" }).notNull(),
   },
   (table) => [uniqueIndex("songs_path_unique").on(table.path)]

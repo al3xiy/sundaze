@@ -3,6 +3,7 @@ import {
   RiMusicLine,
   RiPauseFill,
   RiPlayFill,
+  RiShuffleLine,
   RiSkipBackFill,
   RiSkipForwardFill,
   RiVolumeDownLine,
@@ -25,6 +26,8 @@ interface ScrubState {
 
 export function PlayerDock() {
   const currentSong = usePlayerStore((state) => state.currentSong)
+  const shuffle = usePlayerStore((state) => state.shuffle)
+  const toggleShuffle = usePlayerStore((state) => state.toggleShuffle)
   const isPlaying = usePlayerStore((state) => state.isPlaying)
   const currentTime = usePlayerStore((state) => state.currentTime)
   const duration = usePlayerStore((state) => state.duration)
@@ -113,7 +116,22 @@ export function PlayerDock() {
 
         {/* Transport + seek */}
         <div className="flex min-w-0 flex-col items-center gap-2.5">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5">
+            <Button
+              type="button"
+              variant={shuffle ? "default" : "ghost"}
+              size="icon"
+              onClick={toggleShuffle}
+              aria-label={shuffle ? "Turn shuffle off" : "Turn shuffle on"}
+              aria-pressed={shuffle}
+              title={shuffle ? "Shuffle on" : "Shuffle off"}
+              className={cn(
+                "size-9 rounded-full",
+                !shuffle && "text-ink/55 hover:text-ink"
+              )}
+            >
+              <RiShuffleLine className="size-[16px]" />
+            </Button>
             <Button
               type="button"
               variant="ghost"

@@ -1,4 +1,9 @@
-import { contextBridge, ipcRenderer, webUtils } from "electron"
+import {
+  contextBridge,
+  ipcRenderer,
+  webUtils,
+  type IpcRendererEvent,
+} from "electron"
 import { IPC_CHANNELS } from "../shared/channels"
 import type { ImportResult, SundazeApi } from "../shared/types"
 
@@ -38,6 +43,21 @@ function filePathsFromDrop(files: readonly unknown[]): string[] {
 const sundazeApi: SundazeApi = {
   getAppInfo: () => invoke(IPC_CHANNELS.appInfo),
   setWindowTheme: (theme) => invoke(IPC_CHANNELS.appSetWindowTheme, theme),
+  windowControls: Object.freeze({
+    minimize: () => invoke<void>(IPC_CHANNELS.windowMinimize),
+    toggleMaximize: () => invoke<boolean>(IPC_CHANNELS.windowToggleMaximize),
+    close: () => invoke<void>(IPC_CHANNELS.windowClose),
+    isMaximized: () => invoke<boolean>(IPC_CHANNELS.windowIsMaximized),
+    onMaximizedChange: (listener: (maximized: boolean) => void) => {
+      const wrapped = (_event: IpcRendererEvent, maximized: boolean) => {
+        listener(Boolean(maximized))
+      }
+      ipcRenderer.on(IPC_CHANNELS.windowMaximizedChanged, wrapped)
+      return () => {
+        ipcRenderer.removeListener(IPC_CHANNELS.windowMaximizedChanged, wrapped)
+      }
+    },
+  }),
   library: {
     list: () => invoke(IPC_CHANNELS.libraryList),
     addFiles: () => invoke(IPC_CHANNELS.libraryAddFiles),
@@ -50,6 +70,7 @@ const sundazeApi: SundazeApi = {
       return invoke(IPC_CHANNELS.libraryImportPaths, { paths })
     },
     remove: (input) => invoke(IPC_CHANNELS.libraryRemoveSongs, input),
+    setFavorite: (input) => invoke(IPC_CHANNELS.librarySetFavorite, input),
   },
   playlists: {
     list: () => invoke(IPC_CHANNELS.playlistsList),

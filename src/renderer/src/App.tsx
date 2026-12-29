@@ -3,15 +3,18 @@ import type { AppInfo } from "@shared/types"
 
 import { AlbumView } from "@/components/albums/AlbumView"
 import { AlbumsView } from "@/components/albums/AlbumsView"
+import { FavoritesView } from "@/components/favorites/FavoritesView"
 import { LibraryView } from "@/components/library/LibraryView"
 import { DropOverlay } from "@/components/layout/DropOverlay"
 import { PlayerDock } from "@/components/layout/PlayerDock"
 import { Sidebar } from "@/components/layout/Sidebar"
 import { Toaster } from "@/components/layout/Toaster"
+import { TopNavbar } from "@/components/layout/TopNavbar"
 import { NowPlayingView } from "@/components/player/NowPlayingView"
 import { AddSongsDialog } from "@/components/playlists/AddSongsDialog"
 import { PlaylistDialogs } from "@/components/playlists/PlaylistDialogs"
 import { PlaylistView } from "@/components/playlists/PlaylistView"
+import { SearchDialog } from "@/components/search/SearchDialog"
 import { SettingsView } from "@/components/settings/SettingsView"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { useFileDrop } from "@/hooks/useFileDrop"
@@ -82,11 +85,7 @@ export function App() {
         <div className="ambient-top absolute inset-0" />
       </div>
 
-      {/* Native window controls float above this draggable strip. */}
-      <div
-        aria-hidden="true"
-        className="titlebar-drag absolute inset-x-0 top-0 z-50 h-[52px]"
-      />
+      <TopNavbar />
 
       <div className="relative z-10 flex min-h-0 flex-1">
         <Sidebar version={appInfo?.version} />
@@ -98,6 +97,8 @@ export function App() {
               <AlbumsView />
             ) : view.type === "album" ? (
               <AlbumView key={view.albumId} albumId={view.albumId} />
+            ) : view.type === "favorites" ? (
+              <FavoritesView />
             ) : view.type === "now-playing" ? (
               <NowPlayingView />
             ) : view.type === "settings" ? (
@@ -118,6 +119,7 @@ export function App() {
         <DropOverlay importing={importing === "drop"} />
       ) : null}
 
+      <SearchDialog />
       <PlaylistDialogs />
       <AddSongsDialog />
       <ConfirmDialog />

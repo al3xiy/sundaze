@@ -16,6 +16,8 @@ export interface Song {
   missing: boolean
   /** `sundaze://cover/<id>` when an album cover image exists next to the file. */
   coverUrl: string | null
+  /** True when the song is hearted and appears in the Favourites playlist. */
+  favorite: boolean
 }
 
 export interface ImportResult {
@@ -56,10 +58,20 @@ export interface WindowTheme {
   symbolColor: string
 }
 
+export interface WindowControlsApi {
+  minimize: () => Promise<void>
+  toggleMaximize: () => Promise<boolean>
+  close: () => Promise<void>
+  isMaximized: () => Promise<boolean>
+  /** Subscribes to native maximize/unmaximize changes; returns an unsubscribe function. */
+  onMaximizedChange: (listener: (maximized: boolean) => void) => () => void
+}
+
 export interface SundazeApi {
   getAppInfo: () => Promise<AppInfo>
-  /** Keeps the native window background and title-bar controls in sync with the active theme. */
+  /** Keeps the native window background in sync with the active theme. */
   setWindowTheme: (theme: WindowTheme) => Promise<void>
+  windowControls: WindowControlsApi
   library: {
     list: () => Promise<Song[]>
     /** Opens a native file picker. Resolves to null when the dialog is cancelled. */
@@ -74,6 +86,11 @@ export interface SundazeApi {
     importDropped: (files: readonly unknown[]) => Promise<ImportResult>
     /** Removes songs from the library database (and playlists). Files stay on disk. */
     remove: (input: { songIds: number[] }) => Promise<RemoveSongsResult>
+    /** Hearts or unhearts a song so it appears in the Favourites playlist. */
+    setFavorite: (input: {
+      songId: number
+      favorite: boolean
+    }) => Promise<{ favorite: boolean }>
   }
   playlists: {
     list: () => Promise<Playlist[]>

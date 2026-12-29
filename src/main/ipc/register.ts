@@ -9,10 +9,16 @@ import {
   playlistSongInputSchema,
   removeSongsInputSchema,
   renamePlaylistInputSchema,
+  setFavoriteInputSchema,
   windowThemeInputSchema,
 } from "../../shared/validation"
 import type { DatabaseHandle } from "../db"
-import { importMp3Paths, listSongs, removeSongs } from "../library/service"
+import {
+  importMp3Paths,
+  listSongs,
+  removeSongs,
+  setSongFavorite,
+} from "../library/service"
 import {
   addSongToPlaylist,
   createPlaylist,
@@ -80,17 +86,53 @@ export function registerIpcHandlers(database: DatabaseHandle): void {
   registerHandler(
     IPC_CHANNELS.appSetWindowTheme,
     windowThemeInputSchema,
-    ({ backgroundColor, symbolColor }, event) => {
+    ({ backgroundColor }, event) => {
       const window = BrowserWindow.fromWebContents(event.sender)
       if (!window || window.isDestroyed()) {
         return
       }
       window.setBackgroundColor(backgroundColor)
-      window.setTitleBarOverlay({
-        color: backgroundColor,
-        symbolColor,
-        height: 52,
-      })
+    }
+  )
+
+  registerHandler(
+    IPC_CHANNELS.windowMinimize,
+    noInputSchema,
+    (_input, event) => {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      if (window && !window.isDestroyed()) {
+        window.minimize()
+      }
+    }
+  )
+  registerHandler(
+    IPC_CHANNELS.windowToggleMaximize,
+    noInputSchema,
+    (_input, event) => {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      if (!window || window.isDestroyed()) {
+        return false
+      }
+      if (window.isMaximized()) {
+        window.unmaximize()
+        return false
+      }
+      window.maximize()
+      return true
+    }
+  )
+  registerHandler(IPC_CHANNELS.windowClose, noInputSchema, (_input, event) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    if (window && !window.isDestroyed()) {
+      window.close()
+    }
+  })
+  registerHandler(
+    IPC_CHANNELS.windowIsMaximized,
+    noInputSchema,
+    (_input, event) => {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      return window && !window.isDestroyed() ? window.isMaximized() : false
     }
   )
 
@@ -112,6 +154,11 @@ export function registerIpcHandlers(database: DatabaseHandle): void {
     IPC_CHANNELS.libraryRemoveSongs,
     removeSongsInputSchema,
     ({ songIds }) => removeSongs(database, songIds)
+  )
+  registerHandler(
+    IPC_CHANNELS.librarySetFavorite,
+    setFavoriteInputSchema,
+    ({ songId, favorite }) => setSongFavorite(database, songId, favorite)
   )
 
   registerHandler(IPC_CHANNELS.playlistsList, noInputSchema, () =>

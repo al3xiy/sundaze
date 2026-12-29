@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react"
 import {
   RiArrowLeftSLine,
+  RiHeartFill,
+  RiHeartLine,
   RiMusicLine,
   RiPauseFill,
   RiPlayFill,
+  RiShuffleLine,
   RiSkipBackFill,
   RiSkipForwardFill,
   RiVolumeDownLine,
@@ -34,6 +37,8 @@ export function NowPlayingView() {
   const queueLength = usePlayerStore((state) => state.queue.length)
   const currentIndex = usePlayerStore((state) => state.currentIndex)
   const isPlaying = usePlayerStore((state) => state.isPlaying)
+  const shuffle = usePlayerStore((state) => state.shuffle)
+  const toggleShuffle = usePlayerStore((state) => state.toggleShuffle)
   const togglePlay = usePlayerStore((state) => state.togglePlay)
   const next = usePlayerStore((state) => state.next)
   const previous = usePlayerStore((state) => state.previous)
@@ -41,6 +46,7 @@ export function NowPlayingView() {
   const setVolume = usePlayerStore((state) => state.setVolume)
 
   const songs = useLibraryStore((state) => state.songs)
+  const setFavorite = useLibraryStore((state) => state.setFavorite)
   const returnView = useUiStore((state) => state.returnView)
   const setView = useUiStore((state) => state.setView)
 
@@ -55,7 +61,7 @@ export function NowPlayingView() {
 
   if (!currentSong) {
     return (
-      <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-[62px] pb-5 xl:px-14">
+      <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-7 pb-5 xl:px-14">
         <div className="animate-rise flex items-center justify-between gap-4">
           <p className="flex items-center gap-3 text-[10px] font-medium tracking-[0.3em] text-muted-ink uppercase">
             <span className="h-px w-7 bg-ink/20" />
@@ -110,6 +116,8 @@ export function NowPlayingView() {
     )
   }
 
+  const librarySong = songs.find((song) => song.id === currentSong.id)
+  const isFavorite = librarySong?.favorite ?? false
   const effectiveDuration =
     duration > 0 ? duration : currentSong.durationSeconds
   const seekMax = effectiveDuration > 0 ? effectiveDuration : 1
@@ -134,7 +142,7 @@ export function NowPlayingView() {
         : RiVolumeUpLine
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-[62px] pb-5 xl:px-14">
+    <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-7 pb-5 xl:px-14">
       <div className="animate-rise flex items-center justify-between gap-4">
         <p className="flex items-center gap-3 text-[10px] font-medium tracking-[0.3em] text-muted-ink uppercase">
           <span className="h-px w-7 bg-ink/20" />
@@ -211,9 +219,33 @@ export function NowPlayingView() {
             >
               {currentSong.title}
             </h1>
-            <p className="mt-3 truncate text-[17px] leading-snug font-light tracking-[0.005em] text-muted-ink">
-              {displayArtist(currentSong.artist)}
-            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <p className="min-w-0 truncate text-[17px] leading-snug font-light tracking-[0.005em] text-muted-ink">
+                {displayArtist(currentSong.artist)}
+              </p>
+              <Button
+                type="button"
+                variant={isFavorite ? "default" : "secondary"}
+                size="icon"
+                onClick={() => {
+                  void setFavorite(currentSong.id, !isFavorite)
+                }}
+                aria-label={
+                  isFavorite ? "Remove from Favourites" : "Add to Favourites"
+                }
+                aria-pressed={isFavorite}
+                title={
+                  isFavorite ? "Remove from Favourites" : "Add to Favourites"
+                }
+                className="size-9 shrink-0 rounded-full"
+              >
+                {isFavorite ? (
+                  <RiHeartFill aria-hidden="true" className="size-4" />
+                ) : (
+                  <RiHeartLine aria-hidden="true" className="size-4" />
+                )}
+              </Button>
+            </div>
 
             <div className="mt-8">
               <Slider
@@ -242,7 +274,19 @@ export function NowPlayingView() {
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-5">
+            <div className="mt-5 flex items-center justify-center gap-4">
+              <Button
+                type="button"
+                variant={shuffle ? "default" : "secondary"}
+                size="icon-lg"
+                onClick={toggleShuffle}
+                aria-label={shuffle ? "Turn shuffle off" : "Turn shuffle on"}
+                aria-pressed={shuffle}
+                title={shuffle ? "Shuffle on" : "Shuffle off"}
+                className="rounded-full"
+              >
+                <RiShuffleLine className="size-[18px]" />
+              </Button>
               <Button
                 type="button"
                 variant="secondary"

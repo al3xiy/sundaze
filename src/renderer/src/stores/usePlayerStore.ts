@@ -6,7 +6,28 @@ import { useLibraryStore } from "@/stores/useLibraryStore"
 import { useToastStore } from "@/stores/useToastStore"
 
 const VOLUME_STORAGE_KEY = "sundaze:volume"
+const SHUFFLE_STORAGE_KEY = "sundaze:shuffle"
 const DEFAULT_VOLUME = 0.8
+
+function readStoredShuffle(): boolean {
+  try {
+    return window.localStorage.getItem(SHUFFLE_STORAGE_KEY) === "1"
+  } catch {
+    return false
+  }
+}
+
+function shuffleArray<T>(items: T[]): T[] {
+  const shuffled = [...items]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[swapIndex]] = [
+      shuffled[swapIndex],
+      shuffled[index],
+    ]
+  }
+  return shuffled
+}
 
 function clampVolume(value: number): number {
   const clamped = Math.min(1, Math.max(0, value))
@@ -32,6 +53,7 @@ const audio = new Audio()
 audio.preload = "auto"
 const initialVolume = readStoredVolume()
 audio.volume = initialVolume
+const initialShuffle = readStoredShuffle()
 
 function findPlayableIndex(
   queue: Song[],
@@ -61,7 +83,11 @@ function findPlayableIndex(
 }
 
 export interface PlayerState {
+  /** Playback order (shuffled when `shuffle` is on). */
   queue: Song[]
+  /** Original unshuffled queue, restored when shuffle is turned off. */
+  baseQueue: Song[]
+  shuffle: boolean
   currentIndex: number
   currentSong: Song | null
   isPlaying: boolean
@@ -71,6 +97,9 @@ export interface PlayerState {
   volume: number
   error: string | null
   playQueue: (songs: Song[], startIndex: number) => void
+  /** Starts a queue entry without changing the queue order. */
+  startAtIndex: (index: number, autoplay?: boolean) => void
+  toggleShuffle: () => void
   togglePlay: () => void
   play: () => void
   pause: () => void
@@ -158,6 +187,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
   return {
     queue: [],
+    baseQueue: [],
+    shuffle: initialShuffle,
     currentIndex: -1,
     currentSong: null,
     isPlaying: false,
@@ -178,8 +209,63 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         return
       }
 
-      set({ queue: songs.map((song) => ({ ...song })) })
+      const base = songs.map((song) => ({ ...song }))
+      if (get().shuffle) {
+        const rest = base.filter((song) => song.id !== selected.id)
+        const shuffled = [base[startIndex], ...shuffleArray(rest)]
+        set({ baseQueue: base, queue: shuffled, currentIndex: 0 })
+        startTrack(0, true)
+        return
+      }
+
+      set({ baseQueue: base, queue: base })
       startTrack(startIndex, true)
+    },
+    startAtIndex: (index, autoplay = true) => {
+      startTrack(index, autoplay)
+    },
+    toggleShuffle: () => {
+      const state = get()
+      const nextShuffle = !state.shuffle
+      try {
+        window.localStorage.setItem(
+          SHUFFLE_STORAGE_KEY,
+          nextShuffle ? "1" : "0"
+        )
+      } catch {
+        // Shuffle persistence is best-effort.
+      }
+
+      if (!state.currentSong) {
+        set({ shuffle: nextShuffle })
+        return
+      }
+
+      const base = state.baseQueue.length > 0 ? state.baseQueue : state.queue
+      if (nextShuffle) {
+        const current =
+          state.queue.find((song) => song.id === state.currentSong?.id) ??
+          base.find((song) => song.id === state.currentSong?.id) ??
+          state.currentSong
+        const rest = base.filter((song) => song.id !== current.id)
+        set({
+          shuffle: true,
+          baseQueue: base,
+          queue: [current, ...shuffleArray(rest)],
+          currentIndex: 0,
+        })
+        return
+      }
+
+      const restored = base.map((song) => ({ ...song }))
+      const restoredIndex = restored.findIndex(
+        (song) => song.id === state.currentSong?.id
+      )
+      set({
+        shuffle: false,
+        queue: restored,
+        currentIndex: restoredIndex >= 0 ? restoredIndex : 0,
+      })
     },
     togglePlay: () => {
       const { currentSong } = get()
@@ -274,6 +360,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       }
 
       const nextQueue = state.queue.filter((song) => !removed.has(song.id))
+      const nextBaseQueue = state.baseQueue.filter(
+        (song) => !removed.has(song.id)
+      )
       const currentRemoved =
         state.currentSong !== null && removed.has(state.currentSong.id)
 
@@ -281,6 +370,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         audio.pause()
         set({
           queue: nextQueue,
+          baseQueue: nextBaseQueue,
           currentSong: null,
           currentIndex: -1,
           isPlaying: false,
@@ -299,9 +389,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         const nextIndex = nextQueue.findIndex(
           (song) => song.id === state.currentSong?.id
         )
-        set({ queue: nextQueue, currentIndex: nextIndex })
+        set({
+          queue: nextQueue,
+          baseQueue: nextBaseQueue,
+          currentIndex: nextIndex,
+        })
       } else {
-        set({ queue: nextQueue, currentIndex: -1 })
+        set({
+          queue: nextQueue,
+          baseQueue: nextBaseQueue,
+          currentIndex: -1,
+        })
       }
     },
   }
@@ -316,13 +414,14 @@ function reportPlaybackFailure(song: Song, message: string): void {
     return
   }
 
+  const markMissing = (item: Song) =>
+    item.id === song.id ? { ...item, missing: true } : item
   usePlayerStore.setState({
     isPlaying: false,
     isLoading: false,
     error: message,
-    queue: state.queue.map((item) =>
-      item.id === song.id ? { ...item, missing: true } : item
-    ),
+    queue: state.queue.map(markMissing),
+    baseQueue: state.baseQueue.map(markMissing),
   })
   useToastStore.getState().push(message, "error")
 
@@ -375,7 +474,7 @@ audio.addEventListener("ended", () => {
   const nextIndex = findPlayableIndex(state.queue, state.currentIndex, 1, false)
 
   if (nextIndex >= 0) {
-    state.playQueue(state.queue, nextIndex)
+    state.startAtIndex(nextIndex, true)
     return
   }
 

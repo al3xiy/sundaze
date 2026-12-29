@@ -32,7 +32,7 @@ export function AlbumView({ albumId }: { albumId: string }) {
 
   if (!album) {
     return (
-      <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-[62px] pb-6 xl:px-14">
+      <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-7 pb-6 xl:px-14">
         <section className="glass-panel animate-rise relative flex min-h-[320px] flex-1 flex-col items-center justify-center rounded-[30px] px-8 py-8 text-center">
           <h2 className="font-display text-[34px] leading-none font-extralight tracking-[-0.035em] text-ink">
             Album not found.
@@ -80,7 +80,7 @@ export function AlbumView({ albumId }: { albumId: string }) {
         : "text-[62px] leading-[0.88]"
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-[62px] pb-4 xl:px-14">
+    <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-7 pb-4 xl:px-14">
       <header className="animate-rise flex flex-wrap items-end justify-between gap-6">
         <div className="flex min-w-0 items-end gap-6">
           <AlbumArtwork album={album} variant="header" className="w-[128px]" />

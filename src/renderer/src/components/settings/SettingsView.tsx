@@ -165,7 +165,7 @@ export function SettingsView() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-[62px] pb-8 xl:px-14">
+    <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-7 pb-8 xl:px-14">
       <header className="animate-rise">
         <p className="flex items-center gap-3 text-[10px] font-medium tracking-[0.3em] text-muted-ink uppercase">
           <span className="h-px w-7 bg-ink/20" />

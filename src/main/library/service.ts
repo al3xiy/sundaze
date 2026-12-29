@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { readdir, stat } from "node:fs/promises"
 import { basename, dirname, extname, join, resolve } from "node:path"
-import { asc, inArray, sql } from "drizzle-orm"
+import { asc, eq, inArray, sql } from "drizzle-orm"
 import { parseFile } from "music-metadata"
 import { coverImageUrl } from "../../shared/media"
 import type { ImportResult, RemoveSongsResult, Song } from "../../shared/types"
@@ -36,6 +36,7 @@ export function toSong(
     filename: row.filename,
     missing: !existsSync(row.path),
     coverUrl: coverPath ? coverImageUrl(row.id) : null,
+    favorite: Boolean(row.favorite),
   }
 }
 
@@ -71,6 +72,26 @@ export function removeSongs(
     .where(inArray(songs.id, uniqueIds))
     .run()
   return { removed: result.changes }
+}
+
+export function setSongFavorite(
+  database: DatabaseHandle,
+  songId: number,
+  favorite: boolean
+): { favorite: boolean } {
+  const result = database.db
+    .update(songs)
+    .set({
+      favorite,
+      favoritedAt: favorite ? new Date() : null,
+    })
+    .where(eq(songs.id, songId))
+    .run()
+
+  if (result.changes === 0) {
+    throw new Error("That song is no longer in your library.")
+  }
+  return { favorite }
 }
 
 function cleanTag(value: string | null | undefined): string | null {

@@ -3,6 +3,8 @@ import {
   RiCloseLine,
   RiDeleteBinLine,
   RiErrorWarningLine,
+  RiHeartFill,
+  RiHeartLine,
   RiMusicLine,
   RiPlayFill,
   RiPlayListAddLine,
@@ -28,13 +30,14 @@ import {
 } from "@/lib/format"
 import { removeSongsFromLibrary } from "@/lib/libraryActions"
 import { cn } from "@/lib/utils"
+import { useLibraryStore } from "@/stores/useLibraryStore"
 import { usePlayerStore } from "@/stores/usePlayerStore"
 import { usePlaylistStore } from "@/stores/usePlaylistStore"
 import { useToastStore } from "@/stores/useToastStore"
 import { useUiStore } from "@/stores/useUiStore"
 
 const ROW_LAYOUT =
-  "grid grid-cols-[28px_minmax(0,2.4fr)_minmax(0,1.35fr)_minmax(0,1.35fr)_56px_68px] items-center gap-3"
+  "grid grid-cols-[28px_minmax(0,2.3fr)_minmax(0,1.25fr)_minmax(0,1.25fr)_54px_100px] items-center gap-3"
 
 interface SongTableProps {
   songs: Song[]
@@ -54,6 +57,7 @@ export function SongTable({
   const isPlaying = usePlayerStore((state) => state.isPlaying)
   const playlists = usePlaylistStore((state) => state.playlists)
   const addSong = usePlaylistStore((state) => state.addSong)
+  const setFavorite = useLibraryStore((state) => state.setFavorite)
   const openPlaylistDialog = useUiStore((state) => state.openPlaylistDialog)
   const push = useToastStore((state) => state.push)
   const isPlaylist = playlistId !== undefined
@@ -200,6 +204,34 @@ export function SongTable({
                 </p>
 
                 <div className="pointer-events-auto flex items-center justify-end gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void setFavorite(song.id, !song.favorite)
+                    }}
+                    aria-label={
+                      song.favorite
+                        ? `Remove ${song.title} from favourites`
+                        : `Add ${song.title} to favourites`
+                    }
+                    aria-pressed={song.favorite}
+                    title={
+                      song.favorite
+                        ? "Remove from Favourites"
+                        : "Add to Favourites"
+                    }
+                    className={cn(
+                      "inline-flex size-8 items-center justify-center rounded-full transition-all duration-300 ease-silk outline-none hover:bg-sun/10 focus-visible:ring-2 focus-visible:ring-ring",
+                      song.favorite ? "text-sun" : "text-faint hover:text-ink"
+                    )}
+                  >
+                    {song.favorite ? (
+                      <RiHeartFill aria-hidden="true" className="size-4" />
+                    ) : (
+                      <RiHeartLine aria-hidden="true" className="size-4" />
+                    )}
+                  </button>
+
                   {isPlaylist ? (
                     <button
                       type="button"
