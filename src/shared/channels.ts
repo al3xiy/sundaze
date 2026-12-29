@@ -4,10 +4,12 @@
  */
 export const IPC_CHANNELS = {
   appInfo: "sundaze:app:info",
+  appSetWindowTheme: "sundaze:app:set-window-theme",
   libraryList: "sundaze:library:list",
   libraryAddFiles: "sundaze:library:add-files",
   libraryAddFolder: "sundaze:library:add-folder",
   libraryImportPaths: "sundaze:library:import-paths",
+  libraryRemoveSongs: "sundaze:library:remove-songs",
   playlistsList: "sundaze:playlists:list",
   playlistsGet: "sundaze:playlists:get",
   playlistsCreate: "sundaze:playlists:create",

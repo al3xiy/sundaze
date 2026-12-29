@@ -101,10 +101,11 @@ export function getPlaylist(
     .orderBy(asc(playlistSongs.position), asc(playlistSongs.addedAt))
     .all()
 
+  const coverCache = new Map<string, string | null>()
   return {
     id: playlist.id,
     name: playlist.name,
-    songs: rows.map((row) => toSong(row.song)),
+    songs: rows.map((row) => toSong(row.song, coverCache)),
   }
 }
 

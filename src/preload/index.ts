@@ -37,6 +37,7 @@ function filePathsFromDrop(files: readonly unknown[]): string[] {
  */
 const sundazeApi: SundazeApi = {
   getAppInfo: () => invoke(IPC_CHANNELS.appInfo),
+  setWindowTheme: (theme) => invoke(IPC_CHANNELS.appSetWindowTheme, theme),
   library: {
     list: () => invoke(IPC_CHANNELS.libraryList),
     addFiles: () => invoke(IPC_CHANNELS.libraryAddFiles),
@@ -48,6 +49,7 @@ const sundazeApi: SundazeApi = {
       }
       return invoke(IPC_CHANNELS.libraryImportPaths, { paths })
     },
+    remove: (input) => invoke(IPC_CHANNELS.libraryRemoveSongs, input),
   },
   playlists: {
     list: () => invoke(IPC_CHANNELS.playlistsList),

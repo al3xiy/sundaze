@@ -1,18 +1,31 @@
 import { existsSync } from "node:fs"
 import { readdir, stat } from "node:fs/promises"
-import { basename, extname, join, resolve } from "node:path"
-import { asc, sql } from "drizzle-orm"
+import { basename, dirname, extname, join, resolve } from "node:path"
+import { asc, inArray, sql } from "drizzle-orm"
 import { parseFile } from "music-metadata"
-import type { ImportResult, Song } from "../../shared/types"
+import { coverImageUrl } from "../../shared/media"
+import type { ImportResult, RemoveSongsResult, Song } from "../../shared/types"
 import type { DatabaseHandle } from "../db"
 import { songs, type SongRow } from "../db/schema"
+import { findAlbumCoverPath } from "./covers"
 
 /** Linux file pickers can return `.MP3` just as often as `.mp3`. */
 export function isMp3Path(filePath: string): boolean {
   return extname(filePath).toLowerCase() === ".mp3"
 }
 
-export function toSong(row: SongRow): Song {
+export function toSong(
+  row: SongRow,
+  coverCache: Map<string, string | null> = new Map()
+): Song {
+  const directory = dirname(row.path)
+  const cacheKey = `${directory}\u0000${row.album ?? ""}`
+  let coverPath = coverCache.get(cacheKey)
+  if (coverPath === undefined) {
+    coverPath = findAlbumCoverPath(directory, row.album)
+    coverCache.set(cacheKey, coverPath)
+  }
+
   return {
     id: row.id,
     title: row.title,
@@ -22,6 +35,7 @@ export function toSong(row: SongRow): Song {
     trackNumber: row.trackNumber,
     filename: row.filename,
     missing: !existsSync(row.path),
+    coverUrl: coverPath ? coverImageUrl(row.id) : null,
   }
 }
 
@@ -36,7 +50,27 @@ export function listSongs(database: DatabaseHandle): Song[] {
     )
     .all()
 
-  return rows.map(toSong)
+  const coverCache = new Map<string, string | null>()
+  return rows.map((row) => toSong(row, coverCache))
+}
+
+/**
+ * Removes songs from the library database. Playlist memberships are removed
+ * via the foreign-key cascade. Files on disk are never touched.
+ */
+export function removeSongs(
+  database: DatabaseHandle,
+  songIds: number[]
+): RemoveSongsResult {
+  const uniqueIds = [...new Set(songIds)]
+  if (uniqueIds.length === 0) {
+    return { removed: 0 }
+  }
+  const result = database.db
+    .delete(songs)
+    .where(inArray(songs.id, uniqueIds))
+    .run()
+  return { removed: result.changes }
 }
 
 function cleanTag(value: string | null | undefined): string | null {

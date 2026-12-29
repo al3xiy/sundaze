@@ -1,12 +1,13 @@
 import { createReadStream, statSync } from "node:fs"
+import { readFile } from "node:fs/promises"
+import { dirname } from "node:path"
 import { Readable } from "node:stream"
 import { eq } from "drizzle-orm"
 import { protocol } from "electron"
+import { MEDIA_SCHEME } from "../shared/media"
 import type { DatabaseHandle } from "./db"
 import { songs } from "./db/schema"
-
-/** Custom scheme used for streaming library tracks into the <audio> element. */
-export const MEDIA_SCHEME = "sundaze"
+import { coverContentType, findAlbumCoverPath } from "./library/covers"
 
 const MP3_CONTENT_TYPE = "audio/mpeg"
 
@@ -99,9 +100,50 @@ function parseRangeHeader(
 }
 
 /**
+ * `sundaze://cover/<songId>` returns the album cover image sitting next to a
+ * library song's MP3 file. Only directories belonging to library songs are
+ * checked, and only recognised image files (jpg/jpeg/png/webp) are served.
+ */
+async function serveCover(
+  database: DatabaseHandle,
+  songId: number,
+  method: string
+): Promise<Response> {
+  const song = database.db
+    .select({ path: songs.path, album: songs.album })
+    .from(songs)
+    .where(eq(songs.id, songId))
+    .get()
+
+  if (!song) {
+    return textResponse(404, "Not found")
+  }
+
+  const coverPath = findAlbumCoverPath(dirname(song.path), song.album)
+  if (!coverPath) {
+    return textResponse(404, "Not found")
+  }
+
+  try {
+    const data = await readFile(coverPath)
+    const headers = {
+      "content-type": coverContentType(coverPath),
+      "content-length": String(data.byteLength),
+      "cache-control": "no-cache",
+    }
+    if (method === "HEAD") {
+      return new Response(null, { status: 200, headers })
+    }
+    return new Response(new Uint8Array(data), { status: 200, headers })
+  } catch {
+    return textResponse(404, "Not found")
+  }
+}
+
+/**
  * `sundaze://track/<songId>` streams a library MP3 with byte-range support so
- * the <audio> element can seek. Only ids that exist in the library database are
- * served, and files are read from their original location.
+ * the <audio> element can seek, and `sundaze://cover/<songId>` serves album
+ * cover art. Only ids that exist in the library database are served.
  */
 export function registerMediaProtocol(database: DatabaseHandle): void {
   protocol.handle(MEDIA_SCHEME, async (request) => {
@@ -116,10 +158,6 @@ export function registerMediaProtocol(database: DatabaseHandle): void {
       return textResponse(400, "Bad request")
     }
 
-    if (url.hostname !== "track") {
-      return textResponse(404, "Not found")
-    }
-
     const idMatch = /^\/(\d+)$/.exec(url.pathname)
     if (!idMatch) {
       return textResponse(404, "Not found")
@@ -127,6 +165,14 @@ export function registerMediaProtocol(database: DatabaseHandle): void {
 
     const songId = Number(idMatch[1])
     if (!Number.isSafeInteger(songId) || songId <= 0) {
+      return textResponse(404, "Not found")
+    }
+
+    if (url.hostname === "cover") {
+      return serveCover(database, songId, request.method)
+    }
+
+    if (url.hostname !== "track") {
       return textResponse(404, "Not found")
     }
 

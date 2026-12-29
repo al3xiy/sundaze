@@ -8,6 +8,7 @@ import {
 } from "@remixicon/react"
 import type { Song } from "@shared/types"
 
+import { CoverImage } from "@/components/brand/CoverImage"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -127,8 +128,8 @@ function AddSongsDialogContent({
 
         {songs.length === 0 ? (
           <div className="flex flex-col items-center px-8 pt-2 pb-8 text-center">
-            <div className="grid size-14 place-items-center rounded-[20px] border border-white/70 bg-[linear-gradient(145deg,#f9ecd8,#e9b680)] shadow-[0_16px_30px_-20px_rgba(201,111,56,0.65)]">
-              <RiMusicLine className="size-5 text-ink/50" />
+            <div className="accent-tile grid size-14 place-items-center rounded-[20px]">
+              <RiMusicLine className="size-5" />
             </div>
             <h3 className="mt-5 font-display text-[24px] leading-none font-light tracking-[-0.03em] text-ink">
               Your library is empty.
@@ -193,14 +194,22 @@ function AddSongsDialogContent({
                     return (
                       <li
                         key={song.id}
-                        className="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-300 hover:bg-white/80"
+                        className="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-300 hover:bg-card/80"
                       >
-                        <div className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[13px] border border-white/70 bg-[linear-gradient(145deg,#efebe4_0%,#e2ddd4_55%,#d6d0c6_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-                          <RiMusicLine
-                            aria-hidden="true"
-                            className="size-4 text-ink/35"
-                          />
-                        </div>
+                        <CoverImage
+                          src={song.coverUrl}
+                          alt=""
+                          className="size-10 shrink-0 rounded-[13px] border border-[var(--glass-border)] bg-card/50 shadow-[inset_0_1px_0_var(--glass-highlight)]"
+                          imageClassName="object-cover"
+                          fallback={
+                            <span className="art-tile grid size-full place-items-center">
+                              <RiMusicLine
+                                aria-hidden="true"
+                                className="size-4 text-ink/40"
+                              />
+                            </span>
+                          }
+                        />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-display text-[16px] leading-tight font-light tracking-[-0.01em] text-ink/85">
                             {song.title}

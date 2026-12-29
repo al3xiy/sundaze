@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { trackStreamUrl } from "@shared/media"
 import type { Song } from "@shared/types"
 
 import { useLibraryStore } from "@/stores/useLibraryStore"
@@ -79,6 +80,8 @@ export interface PlayerState {
   seekBy: (deltaSeconds: number) => void
   setVolume: (volume: number) => void
   adjustVolume: (delta: number) => void
+  /** Drops songs removed from the library from the playback queue. */
+  removeSongsFromQueue: (songIds: number[]) => void
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => {
@@ -107,7 +110,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
     document.title = `${song.title} — Sundaze`
 
-    audio.src = `sundaze://track/${song.id}`
+    audio.src = trackStreamUrl(song.id)
     audio.load()
 
     if (!autoplay) {
@@ -262,6 +265,44 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
     adjustVolume: (delta) => {
       get().setVolume(get().volume + delta)
+    },
+    removeSongsFromQueue: (songIds) => {
+      const removed = new Set(songIds)
+      const state = get()
+      if (state.queue.length === 0 || removed.size === 0) {
+        return
+      }
+
+      const nextQueue = state.queue.filter((song) => !removed.has(song.id))
+      const currentRemoved =
+        state.currentSong !== null && removed.has(state.currentSong.id)
+
+      if (currentRemoved) {
+        audio.pause()
+        set({
+          queue: nextQueue,
+          currentSong: null,
+          currentIndex: -1,
+          isPlaying: false,
+          isLoading: false,
+          currentTime: 0,
+          duration: 0,
+          error: null,
+        })
+        document.title = "Sundaze"
+        audio.removeAttribute("src")
+        audio.load()
+        return
+      }
+
+      if (state.currentSong) {
+        const nextIndex = nextQueue.findIndex(
+          (song) => song.id === state.currentSong?.id
+        )
+        set({ queue: nextQueue, currentIndex: nextIndex })
+      } else {
+        set({ queue: nextQueue, currentIndex: -1 })
+      }
     },
   }
 })

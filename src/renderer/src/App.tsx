@@ -1,16 +1,22 @@
 import { useEffect, useState } from "react"
 import type { AppInfo } from "@shared/types"
 
+import { AlbumView } from "@/components/albums/AlbumView"
+import { AlbumsView } from "@/components/albums/AlbumsView"
 import { LibraryView } from "@/components/library/LibraryView"
 import { DropOverlay } from "@/components/layout/DropOverlay"
 import { PlayerDock } from "@/components/layout/PlayerDock"
 import { Sidebar } from "@/components/layout/Sidebar"
 import { Toaster } from "@/components/layout/Toaster"
+import { NowPlayingView } from "@/components/player/NowPlayingView"
 import { AddSongsDialog } from "@/components/playlists/AddSongsDialog"
 import { PlaylistDialogs } from "@/components/playlists/PlaylistDialogs"
 import { PlaylistView } from "@/components/playlists/PlaylistView"
+import { SettingsView } from "@/components/settings/SettingsView"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { useFileDrop } from "@/hooks/useFileDrop"
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts"
+import { useThemeScheduler } from "@/hooks/useThemeScheduler"
 import { useLibraryStore } from "@/stores/useLibraryStore"
 import { usePlaylistStore } from "@/stores/usePlaylistStore"
 import { useUiStore } from "@/stores/useUiStore"
@@ -24,6 +30,7 @@ export function App() {
   const isDraggingFiles = useFileDrop()
 
   useKeyboardShortcuts()
+  useThemeScheduler()
 
   useEffect(() => {
     let cancelled = false
@@ -64,15 +71,15 @@ export function App() {
   }, [])
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-bone text-ink">
-      {/* Ambient light — subtle, static, and purely decorative. */}
+    <div className="relative flex h-full flex-col overflow-hidden bg-background text-ink">
+      {/* Ambient light — recalculated from the active theme's colors. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -top-[260px] -right-[120px] size-[620px] rounded-full bg-[radial-gradient(circle,rgba(242,199,132,0.22)_0%,rgba(242,199,132,0)_66%)]" />
-        <div className="absolute -bottom-[280px] left-[6%] size-[560px] rounded-full bg-[radial-gradient(circle,rgba(190,206,184,0.22)_0%,rgba(190,206,184,0)_66%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.35)_0%,rgba(255,255,255,0)_28%)]" />
+        <div className="ambient-accent absolute -top-[260px] -right-[120px] size-[620px] rounded-full" />
+        <div className="ambient-secondary absolute -bottom-[280px] left-[6%] size-[560px] rounded-full" />
+        <div className="ambient-top absolute inset-0" />
       </div>
 
       {/* Native window controls float above this draggable strip. */}
@@ -87,6 +94,14 @@ export function App() {
           <div className="scroll-area min-h-0 flex-1 overflow-y-auto">
             {view.type === "library" ? (
               <LibraryView />
+            ) : view.type === "albums" ? (
+              <AlbumsView />
+            ) : view.type === "album" ? (
+              <AlbumView key={view.albumId} albumId={view.albumId} />
+            ) : view.type === "now-playing" ? (
+              <NowPlayingView />
+            ) : view.type === "settings" ? (
+              <SettingsView />
             ) : (
               <PlaylistView
                 key={view.playlistId}
@@ -105,6 +120,7 @@ export function App() {
 
       <PlaylistDialogs />
       <AddSongsDialog />
+      <ConfirmDialog />
       <Toaster />
     </div>
   )

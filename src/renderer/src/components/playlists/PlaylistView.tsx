@@ -46,7 +46,7 @@ export function PlaylistView({ playlistId }: PlaylistViewProps) {
 
     return (
       <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-[62px] pb-4 xl:px-14">
-        <section className="animate-rise relative flex min-h-[320px] flex-1 flex-col items-center justify-center rounded-[30px] border border-white/80 bg-white/55 px-8 py-8 text-center shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm">
+        <section className="glass-panel animate-rise relative flex min-h-[320px] flex-1 flex-col items-center justify-center rounded-[30px] px-8 py-8 text-center">
           {isLoading ? (
             <>
               <RiLoader4Line
@@ -172,7 +172,7 @@ export function PlaylistView({ playlistId }: PlaylistViewProps) {
 
       {detail.songs.length > 0 ? (
         <section
-          className="animate-rise relative mt-[18px] overflow-hidden rounded-[30px] border border-white/80 bg-white/55 shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm"
+          className="glass-panel animate-rise relative mt-[18px] overflow-hidden rounded-[30px]"
           style={{ animationDelay: "170ms" }}
         >
           <SongTable
@@ -184,28 +184,28 @@ export function PlaylistView({ playlistId }: PlaylistViewProps) {
         </section>
       ) : (
         <section
-          className="animate-rise relative mt-[18px] flex min-h-[280px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[30px] border border-white/80 bg-white/55 px-8 py-5 text-center shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm"
+          className="glass-panel animate-rise relative mt-[18px] flex min-h-[280px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[30px] px-8 py-5 text-center"
           style={{ animationDelay: "170ms" }}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 size-[400px] -translate-x-1/2 -translate-y-[62%] rounded-full bg-[radial-gradient(circle,rgba(244,207,151,0.24)_0%,rgba(244,207,151,0)_65%)]"
+            className="empty-glow pointer-events-none absolute top-1/2 left-1/2 size-[400px] -translate-x-1/2 -translate-y-[62%] rounded-full"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+            className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[var(--glass-highlight)] to-transparent"
           />
 
           <div
             aria-hidden="true"
             className="relative grid size-[112px] shrink-0 place-items-center"
           >
-            <div className="absolute inset-0 rounded-full border border-white/85 bg-white/40 shadow-[0_24px_50px_-32px_rgba(23,22,20,0.38),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-sm" />
-            <div className="absolute inset-[9px] rounded-full border border-ink/[0.045]" />
-            <div className="relative grid size-[62px] place-items-center rounded-[22px] border border-white/70 bg-[linear-gradient(145deg,#f9ecd8_0%,#f0cf9f_55%,#e6ab6f_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_18px_30px_-18px_rgba(201,111,56,0.6)]">
-              <RiPlayListLine className="size-[24px] text-ink/55" />
+            <div className="absolute inset-0 rounded-full border border-[var(--glass-border)] bg-card/50 shadow-[0_24px_50px_-32px_rgba(0,0,0,0.45),inset_0_1px_0_var(--glass-highlight)] backdrop-blur-sm" />
+            <div className="absolute inset-[9px] rounded-full border border-ink/[0.07]" />
+            <div className="accent-tile relative grid size-[62px] place-items-center rounded-[22px]">
+              <RiPlayListLine className="size-[24px]" />
             </div>
-            <span className="absolute top-[22px] right-[16px] size-[6px] rounded-full bg-white/90 shadow-[0_2px_5px_rgba(23,22,20,0.1)]" />
+            <span className="absolute top-[22px] right-[16px] size-[6px] rounded-full bg-[var(--glass-highlight)] shadow-[0_2px_5px_rgba(0,0,0,0.15)]" />
           </div>
 
           <h2 className="relative mt-4 font-display text-[32px] leading-none font-extralight tracking-[-0.035em] text-ink">

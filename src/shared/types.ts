@@ -14,6 +14,8 @@ export interface Song {
   filename: string
   /** True when the file is no longer present on disk. */
   missing: boolean
+  /** `sundaze://cover/<id>` when an album cover image exists next to the file. */
+  coverUrl: string | null
 }
 
 export interface ImportResult {
@@ -41,12 +43,23 @@ export interface AddSongResult {
   added: boolean
 }
 
+export interface RemoveSongsResult {
+  removed: number
+}
+
 /**
  * The entire surface the renderer can reach in the main process.
  * Everything else (files, SQLite, protocol streaming) stays behind these calls.
  */
+export interface WindowTheme {
+  backgroundColor: string
+  symbolColor: string
+}
+
 export interface SundazeApi {
   getAppInfo: () => Promise<AppInfo>
+  /** Keeps the native window background and title-bar controls in sync with the active theme. */
+  setWindowTheme: (theme: WindowTheme) => Promise<void>
   library: {
     list: () => Promise<Song[]>
     /** Opens a native file picker. Resolves to null when the dialog is cancelled. */
@@ -59,6 +72,8 @@ export interface SundazeApi {
      * ever need to be read from the page.
      */
     importDropped: (files: readonly unknown[]) => Promise<ImportResult>
+    /** Removes songs from the library database (and playlists). Files stay on disk. */
+    remove: (input: { songIds: number[] }) => Promise<RemoveSongsResult>
   }
   playlists: {
     list: () => Promise<Playlist[]>

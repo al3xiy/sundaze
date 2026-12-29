@@ -1,13 +1,16 @@
 import {
   RiAddLine,
   RiCloseLine,
+  RiDeleteBinLine,
   RiErrorWarningLine,
+  RiMusicLine,
   RiPlayFill,
   RiPlayListAddLine,
   RiPlayListLine,
 } from "@remixicon/react"
 import type { Playlist, Song } from "@shared/types"
 
+import { CoverImage } from "@/components/brand/CoverImage"
 import { NowPlayingBars } from "@/components/player/NowPlayingBars"
 import {
   DropdownMenu,
@@ -23,6 +26,7 @@ import {
   formatTime,
   getErrorMessage,
 } from "@/lib/format"
+import { removeSongsFromLibrary } from "@/lib/libraryActions"
 import { cn } from "@/lib/utils"
 import { usePlayerStore } from "@/stores/usePlayerStore"
 import { usePlaylistStore } from "@/stores/usePlaylistStore"
@@ -30,12 +34,12 @@ import { useToastStore } from "@/stores/useToastStore"
 import { useUiStore } from "@/stores/useUiStore"
 
 const ROW_LAYOUT =
-  "grid grid-cols-[32px_minmax(0,2.4fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_64px_36px] items-center gap-3"
+  "grid grid-cols-[28px_minmax(0,2.4fr)_minmax(0,1.35fr)_minmax(0,1.35fr)_56px_68px] items-center gap-3"
 
 interface SongTableProps {
   songs: Song[]
   onPlay: (index: number) => void
-  /** When set, the table shows playlist removal actions instead of "add to playlist". */
+  /** When set, the table shows a "remove from playlist" action alongside delete. */
   playlistId?: number
   onRemove?: (song: Song) => void
 }
@@ -92,7 +96,7 @@ export function SongTable({
             <div
               key={song.id}
               data-active={isActive ? "true" : undefined}
-              className="group relative transition-colors duration-300 ease-silk hover:bg-white/65 data-[active=true]:bg-white/80"
+              className="group relative transition-colors duration-300 ease-silk hover:bg-card/65 data-[active=true]:bg-card/80"
             >
               <button
                 type="button"
@@ -109,7 +113,7 @@ export function SongTable({
               <div
                 className={cn(
                   ROW_LAYOUT,
-                  "pointer-events-none relative z-10 px-5 py-3.5"
+                  "pointer-events-none relative z-10 px-5 py-3"
                 )}
               >
                 <div className="flex items-center justify-center">
@@ -133,24 +137,44 @@ export function SongTable({
                   )}
                 </div>
 
-                <div className="min-w-0">
-                  <p
+                <div className="flex min-w-0 items-center gap-3">
+                  <CoverImage
+                    src={song.coverUrl}
+                    alt=""
                     className={cn(
-                      "truncate font-display text-[17px] leading-tight tracking-[-0.012em]",
-                      isActive
-                        ? "font-normal text-ink"
-                        : song.missing
-                          ? "font-light text-ink/40"
-                          : "font-light text-ink/85"
+                      "size-10 shrink-0 rounded-[11px] border border-[var(--glass-border)] bg-card/50 shadow-[inset_0_1px_0_var(--glass-highlight)]",
+                      song.missing && "opacity-55"
                     )}
-                  >
-                    {song.title}
-                  </p>
-                  {song.missing ? (
-                    <p className="mt-1 text-[9.5px] font-medium tracking-[0.2em] text-destructive/75 uppercase">
-                      File missing
+                    imageClassName="object-cover"
+                    fallback={
+                      <span className="art-tile grid size-full place-items-center">
+                        <RiMusicLine
+                          aria-hidden="true"
+                          className="size-4 text-ink/40"
+                        />
+                      </span>
+                    }
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={cn(
+                        "truncate font-display text-[17px] leading-tight tracking-[-0.012em]",
+                        isActive
+                          ? "font-normal text-ink"
+                          : song.missing
+                            ? "font-light text-ink/40"
+                            : "font-light text-ink/85"
+                      )}
+                    >
+                      {song.title}
                     </p>
-                  ) : null}
+                    {song.missing ? (
+                      <p className="mt-1 text-[9.5px] font-medium tracking-[0.2em] text-destructive/75 uppercase">
+                        File missing
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
 
                 <p
@@ -175,14 +199,14 @@ export function SongTable({
                   {formatTime(song.durationSeconds)}
                 </p>
 
-                <div className="pointer-events-auto flex items-center justify-end">
+                <div className="pointer-events-auto flex items-center justify-end gap-0.5">
                   {isPlaylist ? (
                     <button
                       type="button"
                       onClick={() => onRemove?.(song)}
                       aria-label={`Remove ${song.title} from this playlist`}
                       title="Remove from playlist"
-                      className="inline-flex size-8 items-center justify-center rounded-full text-faint transition-all duration-300 ease-silk outline-none hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex size-8 items-center justify-center rounded-full text-faint transition-all duration-300 ease-silk outline-none hover:bg-ink/[0.07] hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <RiCloseLine className="size-4" />
                     </button>
@@ -228,6 +252,18 @@ export function SongTable({
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void removeSongsFromLibrary([song.id])
+                    }}
+                    aria-label={`Remove ${song.title} from library`}
+                    title="Remove from library (file stays on disk)"
+                    className="inline-flex size-8 items-center justify-center rounded-full text-faint transition-all duration-300 ease-silk outline-none hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <RiDeleteBinLine className="size-4" />
+                  </button>
                 </div>
               </div>
             </div>
