@@ -1,3 +1,4 @@
+import { CoverImage } from "@/components/brand/CoverImage"
 import type { Album } from "@/lib/albums"
 import { cn } from "@/lib/utils"
 
@@ -13,15 +14,8 @@ export function AlbumArtwork({
   const initial = album.title.trim().charAt(0).toUpperCase() || "♪"
   const isHeader = variant === "header"
 
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "album-cover relative aspect-square w-full shrink-0 overflow-hidden border border-[var(--glass-border)] shadow-[inset_0_1px_0_var(--glass-highlight),0_26px_48px_-32px_rgba(0,0,0,0.6)]",
-        isHeader ? "rounded-[26px]" : "rounded-[22px]",
-        className
-      )}
-    >
+  const generatedCover = (
+    <span className="album-cover absolute inset-0 block">
       <span
         className={cn(
           "absolute rounded-full border border-ink/15",
@@ -61,6 +55,24 @@ export function AlbumArtwork({
       >
         {album.trackCount} {album.trackCount === 1 ? "track" : "tracks"}
       </span>
+    </span>
+  )
+
+  return (
+    <div
+      className={cn(
+        "relative aspect-square w-full shrink-0 overflow-hidden border border-[var(--glass-border)] bg-card/50 shadow-[inset_0_1px_0_var(--glass-highlight),0_26px_48px_-32px_rgba(0,0,0,0.6)]",
+        isHeader ? "rounded-[26px]" : "rounded-[22px]",
+        className
+      )}
+    >
+      <CoverImage
+        src={album.coverUrl}
+        alt={`${album.title} cover`}
+        className="absolute inset-0 size-full"
+        imageClassName="object-cover"
+        fallback={generatedCover}
+      />
     </div>
   )
 }

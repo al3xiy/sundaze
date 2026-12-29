@@ -194,7 +194,7 @@ export function Sidebar({ version }: SidebarProps) {
             On this device
           </span>
           <span className="font-light tracking-[0.06em] text-faint tabular-nums">
-            v{version ?? "1.1.0"}
+            v{version ?? "1.2.0"}
           </span>
         </div>
       </div>

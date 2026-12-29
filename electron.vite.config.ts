@@ -23,7 +23,7 @@ function contentSecurityPolicy(): Plugin {
               "script-src 'self' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self' data:",
-              "img-src 'self' data: blob:",
+              "img-src 'self' data: blob: sundaze:",
               "media-src 'self' sundaze: blob:",
               "connect-src 'self' sundaze: http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:*",
             ].join("; ")
@@ -32,7 +32,7 @@ function contentSecurityPolicy(): Plugin {
               "script-src 'self'",
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self' data:",
-              "img-src 'self' data: blob:",
+              "img-src 'self' data: blob: sundaze:",
               "media-src 'self' sundaze: blob:",
               "connect-src 'self' sundaze:",
               "object-src 'none'",

@@ -8,10 +8,12 @@ import { DropOverlay } from "@/components/layout/DropOverlay"
 import { PlayerDock } from "@/components/layout/PlayerDock"
 import { Sidebar } from "@/components/layout/Sidebar"
 import { Toaster } from "@/components/layout/Toaster"
+import { NowPlayingView } from "@/components/player/NowPlayingView"
 import { AddSongsDialog } from "@/components/playlists/AddSongsDialog"
 import { PlaylistDialogs } from "@/components/playlists/PlaylistDialogs"
 import { PlaylistView } from "@/components/playlists/PlaylistView"
 import { SettingsView } from "@/components/settings/SettingsView"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { useFileDrop } from "@/hooks/useFileDrop"
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts"
 import { useThemeScheduler } from "@/hooks/useThemeScheduler"
@@ -96,6 +98,8 @@ export function App() {
               <AlbumsView />
             ) : view.type === "album" ? (
               <AlbumView key={view.albumId} albumId={view.albumId} />
+            ) : view.type === "now-playing" ? (
+              <NowPlayingView />
             ) : view.type === "settings" ? (
               <SettingsView />
             ) : (
@@ -116,6 +120,7 @@ export function App() {
 
       <PlaylistDialogs />
       <AddSongsDialog />
+      <ConfirmDialog />
       <Toaster />
     </div>
   )

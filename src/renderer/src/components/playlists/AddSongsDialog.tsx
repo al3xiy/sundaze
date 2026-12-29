@@ -8,6 +8,7 @@ import {
 } from "@remixicon/react"
 import type { Song } from "@shared/types"
 
+import { CoverImage } from "@/components/brand/CoverImage"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -195,12 +196,20 @@ function AddSongsDialogContent({
                         key={song.id}
                         className="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-300 hover:bg-card/80"
                       >
-                        <div className="art-tile relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[13px] border border-[var(--glass-border)] shadow-[inset_0_1px_0_var(--glass-highlight)]">
-                          <RiMusicLine
-                            aria-hidden="true"
-                            className="size-4 text-ink/35"
-                          />
-                        </div>
+                        <CoverImage
+                          src={song.coverUrl}
+                          alt=""
+                          className="size-10 shrink-0 rounded-[13px] border border-[var(--glass-border)] bg-card/50 shadow-[inset_0_1px_0_var(--glass-highlight)]"
+                          imageClassName="object-cover"
+                          fallback={
+                            <span className="art-tile grid size-full place-items-center">
+                              <RiMusicLine
+                                aria-hidden="true"
+                                className="size-4 text-ink/40"
+                              />
+                            </span>
+                          }
+                        />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-display text-[16px] leading-tight font-light tracking-[-0.01em] text-ink/85">
                             {song.title}

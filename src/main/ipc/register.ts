@@ -7,11 +7,12 @@ import {
   importPathsInputSchema,
   noInputSchema,
   playlistSongInputSchema,
+  removeSongsInputSchema,
   renamePlaylistInputSchema,
   windowThemeInputSchema,
 } from "../../shared/validation"
 import type { DatabaseHandle } from "../db"
-import { importMp3Paths, listSongs } from "../library/service"
+import { importMp3Paths, listSongs, removeSongs } from "../library/service"
 import {
   addSongToPlaylist,
   createPlaylist,
@@ -106,6 +107,11 @@ export function registerIpcHandlers(database: DatabaseHandle): void {
     IPC_CHANNELS.libraryImportPaths,
     importPathsInputSchema,
     ({ paths }) => importMp3Paths(database, paths)
+  )
+  registerHandler(
+    IPC_CHANNELS.libraryRemoveSongs,
+    removeSongsInputSchema,
+    ({ songIds }) => removeSongs(database, songIds)
   )
 
   registerHandler(IPC_CHANNELS.playlistsList, noInputSchema, () =>

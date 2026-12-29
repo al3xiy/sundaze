@@ -4,7 +4,7 @@ A quiet, offline music player for Ubuntu. Sundaze indexes the MP3s you already
 have, remembers your library and playlists on your machine, and never touches
 the network.
 
-> Version 1.1.0 — MP3 only, local files only.
+> Version 1.2.0 — MP3 only, local files only.
 
 ## Features
 
@@ -18,9 +18,25 @@ the network.
   Missing tags fall back to the filename (without extension) and
   `Unknown artist` / `Unknown album`.
 - **Albums** — the library is grouped into albums automatically from MP3 tags.
-  Browse album cards, open an album to see its tracks in track-number order,
-  play the whole album from the top, or play any individual track. Missing
-  tracks are skipped and albums update automatically as music is added.
+  Album cards show the album’s own cover image when a cover file exists (and
+  generated theme artwork otherwise). Open an album to see its tracks in
+  track-number order, play the whole album from the top, or play any individual
+  track. Missing tracks are skipped and albums update automatically.
+- **Album covers everywhere** — folders containing `cover.jpg`, `folder.jpg`,
+  `front.jpg`, `album.jpg`, `artwork.jpg`, an album-title image, or a single
+  image file are detected automatically (case-insensitive `.jpg`, `.jpeg`,
+  `.png`, `.webp`). The cover appears on album cards, album views, every song
+  row, the Add songs picker, the player dock and the Now Playing screen, with a
+  generated theme-colored fallback whenever no cover exists.
+- **Now Playing screen** — click the artwork/title in the bottom player dock to
+  open a full screen for the current song: large cover image, album shortcut,
+  title, artist, track position, large seek bar, previous / play-pause / next
+  buttons and volume control. **Back** returns to the view you came from.
+- **Remove music** — every library and album track row has a trash button to
+  remove that song from Sundaze, and album cards and album views have a delete
+  button that removes the whole album after a confirmation. Removed songs also
+  disappear from playlists and playback queues; original MP3s and cover files
+  on disk are never deleted.
 - **Settings & 43 themes** — a Settings tab contains a gallery of all 43
   three-color palettes below. Auto-switch moves to the next theme every 10
   minutes with a live countdown; toggle it off to freeze rotation and pick any
@@ -59,18 +75,18 @@ or while a dialog or menu is open.
 
 ## Stack
 
-| Layer         | Choice                                                           |
-| ------------- | ---------------------------------------------------------------- |
-| Desktop shell | Electron 45 + electron-vite 6 + electron-builder 26              |
-| Renderer      | React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Remix Icon     |
-| State         | Zustand (UI, library, playlists, player, settings, toasts)       |
-| Theming       | 43 three-color palettes → contrast-checked CSS custom properties |
-| Database      | SQLite via better-sqlite3, Drizzle ORM + Drizzle Kit             |
-| Validation    | Zod (every IPC payload)                                          |
-| Metadata      | music-metadata (MP3 tags, duration)                              |
-| Playback      | HTML `<audio>` + `sundaze://` custom protocol with Range         |
-| Packaging     | electron-builder `.deb` (x64)                                    |
-| Fonts         | Inter Tight (display) + Inter (UI), bundled via Fontsource       |
+| Layer         | Choice                                                                             |
+| ------------- | ---------------------------------------------------------------------------------- |
+| Desktop shell | Electron 45 + electron-vite 6 + electron-builder 26                                |
+| Renderer      | React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Remix Icon                       |
+| State         | Zustand (UI, library, playlists, player, settings, toasts)                         |
+| Theming       | 43 three-color palettes → contrast-checked CSS custom properties                   |
+| Database      | SQLite via better-sqlite3, Drizzle ORM + Drizzle Kit                               |
+| Validation    | Zod (every IPC payload)                                                            |
+| Metadata      | music-metadata (MP3 tags, duration)                                                |
+| Playback      | HTML `<audio>` + `sundaze://` custom protocol with Range                           |
+| Packaging     | electron-builder `.deb` (Linux x64) + NSIS `.exe` (Windows x64 via GitHub Actions) |
+| Fonts         | Inter Tight (display) + Inter (UI), bundled via Fontsource                         |
 
 ## Getting started
 
@@ -115,6 +131,7 @@ pnpm dev
 | `pnpm db:generate`    | Generate a new Drizzle SQL migration from `schema.ts`               |
 | `pnpm rebuild:native` | Force-rebuild `better-sqlite3` from source for Electron             |
 | `pnpm build:linux`    | Build and package the `.deb` into `release/<version>/`              |
+| `pnpm build:win`      | Build a Windows x64 NSIS installer (`Sundaze-Setup-<version>.exe`)  |
 | `pnpm build:dir`      | Build an unpacked Linux app into `release/<version>/linux-unpacked` |
 
 ## Using Sundaze
@@ -126,18 +143,28 @@ pnpm dev
      subfolders is indexed.
    - **Drag and drop** — drag MP3 files or folders from your file manager onto
      the window and drop them on the “Drop to upload music” card.
-3. Click a row (or the play icon that appears on hover) to play it. Use the
-   bottom dock for play/pause, previous, next, seeking and volume.
-4. Click the playlist icon on the right side of a library row to add that song
+3. Click a row (or the play icon that appears on hover) to play it. The row
+   shows the album cover (or a generated note-icon fallback) and the bottom dock
+   shows the current cover, title and artist. Use the dock for play/pause,
+   previous, next, seeking and volume.
+4. Click the cover/title area at the left of the bottom dock to open the
+   **Now Playing** screen for the current song. It shows a large cover image (or
+   generated fallback), a clickable album name that opens the album, the song
+   title and artist, queue position, large seek bar with times, previous /
+   play-pause / next buttons, and a volume slider. **Back** returns to your
+   previous view. Keyboard shortcuts keep working on this screen.
+5. Click the playlist icon on the right side of a library row to add that song
    to an existing playlist or create a new playlist with it.
-5. Click **+** next to **Playlists** in the sidebar to create an empty playlist.
+6. Click **+** next to **Playlists** in the sidebar to create an empty playlist.
    Inside a playlist use **Add songs** to pick tracks, the pencil to rename, the
    bin to delete, and the **×** on a row to remove a song from the playlist.
-6. Open **Albums** in the sidebar to see every album in your library. Press the
-   round play button on a card to play the whole album from track one, or click
-   the card to open its track list; inside the album, **Play album** starts
-   from the top and clicking any track plays the album in order from there.
-7. Open **Settings** (bottom of the sidebar):
+7. Open **Albums** in the sidebar to see every album in your library. Each card
+   shows its real cover image when the album folder contains one, otherwise the
+   generated palette artwork. Press the round play button on a card to play the
+   whole album from track one, or click the card to open its track list; inside
+   the album, **Play album** starts from the top and clicking any track plays
+   the album in order from there.
+8. Open **Settings** (bottom of the sidebar):
    - **Auto-switch** is on by default. Sundaze starts on theme 01 (Black · Cyan
      · Magenta) and moves to the next palette every 10 minutes. The panel shows
      the current theme, the next theme, a live `MM:SS` countdown and a progress
@@ -153,6 +180,42 @@ pnpm dev
      one or more ten-minute intervals while auto-switch was on, it catches up
      on launch. If the system clock moved backwards or the stored target is
      stale, it starts a fresh 10-minute interval from the current theme.
+
+### Album covers
+
+Covers are discovered next to each MP3 file at runtime, so no re-import or
+database migration is needed and newly added `cover.jpg` files appear the next
+time the library refreshes (for example when the window regains focus).
+Detection is case-insensitive and checks for:
+
+- `cover`, `folder`, `front`, `album`, `albumart`, `artwork`, `folderart`
+  with `.jpg`, `.jpeg`, `.png` or `.webp` (JPEG is preferred when several exist)
+- an image named after the album (for example `WUNNA.jpg`)
+- the only image file in the song’s folder, if nothing cover-like is named
+
+Songs in the same folder share the image; albums use the first song in the
+album that has a cover. If no image is found, or an image fails to load, the
+UI falls back to generated artwork derived from the active theme palette.
+
+Cover files are served through `sundaze://cover/<songId>`. The handler looks up
+the song in the library database and only reads from that song’s own folder, so
+arbitrary files cannot be fetched by the renderer.
+
+### Removing songs and albums
+
+- **Remove a song:** press the trash icon at the right of any library or album
+  track row. The song is removed from the library immediately, along with its
+  playlist memberships and queue entries. If it was playing, playback stops and
+  the dock returns to “Not playing”. A toast confirms that files stay on disk.
+- **Remove an album:** press the trash icon on an album card (top-left of the
+  cover) or the trash icon in the album view header. A confirmation dialog
+  shows how many songs will be removed and from playlists; confirming removes
+  the entire album from Sundaze and returns to the Albums view if needed.
+- Playlist rows keep their **×** button for removing a song from that playlist
+  only, alongside the trash button for removing it from the library.
+- **Files are never deleted.** Sundaze only removes database rows; your MP3s
+  and cover images stay untouched in their original folders. Re-adding the same
+  files later imports them again.
 
 ### What “upload” means here
 
@@ -175,17 +238,18 @@ alphabetically by title; playlist order is the order songs were added.
 ```text
 ┌──────────────────────────── Renderer (sandboxed) ────────────────────────────┐
 │  React + Tailwind + shadcn/ui + Remix Icon                                   │
-│  Zustand stores: ui, library, playlists, player, toasts                      │
+│  Zustand stores: ui, library, playlists, player, settings, toasts            │
 │  HTML <audio> ──► sundaze://track/<songId> (Range requests for seeking)      │
+│  <img> covers  ──► sundaze://cover/<songId> (album folder artwork)           │
 │                                                                              │
 │  window.sundaze  ──►  contextBridge API from preload (no Node primitives)    │
 └───────────────────────────────────┬──────────────────────────────────────────┘
                                     │ ipcRenderer.invoke (validated with Zod)
 ┌───────────────────────────────────▼──────────────────────────────────────────┐
 │                              Main process (Node)                             │
-│  IPC handlers ──► library service (music-metadata + import)                  │
+│  IPC handlers ──► library service (music-metadata, import, remove)           │
 │               ──► playlist service ──► Drizzle ──► better-sqlite3            │
-│  sundaze:// protocol handler ──► library lookup ──► Range-aware file stream  │
+│  sundaze:// handler ──► track stream (Range) + cover image (jpg/png/webp)    │
 │  Native pickers (dialog.showOpenDialog) + dropped paths (webUtils → IPC)     │
 │  SQLite file: app.getPath("userData")/sundaze.db                             │
 │  Migrations: ./drizzle (dev) · resources/drizzle (packaged)                  │
@@ -206,6 +270,26 @@ alphabetically by title; playlist order is the order songs were added.
 Partial Content` with `Content-Range`/`Accept-Ranges`, `416` for invalid
   ranges, `404` for anything not in the library, and `405` for other methods.
   This lets the `<audio>` element seek instantly inside long MP3s.
+- **Cover streaming.** `sundaze://cover/<id>` looks up the library song by id,
+  runs the cover discovery rules in that song’s folder, and returns the image
+  bytes with `image/jpeg`, `image/png` or `image/webp`. Unknown songs, missing
+  images and non-library folders return `404`. Song DTOs expose either
+  `coverUrl` (`sundaze://cover/<id>`) or `null` so the renderer can pick between
+  the real image and generated artwork without ever seeing a filesystem path.
+- **Now Playing screen.** A dedicated `{ type: "now-playing" }` view renders
+  the current queue entry with large cover art and full transport controls
+  backed by the same Zustand player store as the dock (`playQueue`, toggle,
+  next/previous, seek, volume). The UI store remembers the last non-player view
+  as `returnView` so **Back** returns to the exact library, album or playlist
+  screen you opened it from; deleting the playing song through the library
+  helpers resets the Now Playing screen to its empty state.
+- **Library deletion.** `sundaze:library:remove-songs` validates an array of
+  song ids and deletes those rows. Foreign-key cascades remove playlist
+  memberships; the renderer then reloads the library, playlist counts and the
+  active playlist, removes the ids from the player queue (stopping playback if
+  the current song was removed), and shows a toast. Album deletion resolves to
+  removing all song ids belonging to that album; single-song delete is
+  immediate, album delete goes through a shared confirmation dialog.
 - **Offline by construction.** Fonts and icons are bundled. A session request
   guard cancels all non-local network traffic, and navigation, popups and
   webviews are denied. In development only, the local Vite dev server and HMR
@@ -216,8 +300,10 @@ Partial Content` with `Content-Range`/`Accept-Ranges`, `416` for invalid
   skipped. Picking a song inside an album queues the whole album in track order.
 - **Albums.** Albums are derived in the renderer from the library snapshot
   (`lib/albums.ts`), grouped by `(album title, artist)` and ordered internally
-  by MP3 track number then title. No extra database table is needed, so albums
-  stay in sync with imports and missing-file detection automatically.
+  by MP3 track number then title. Each album takes its `coverUrl` from the
+  first song that has one. No extra database table is needed, so albums stay in
+  sync with imports, cover discovery, deletions and missing-file detection
+  automatically.
 - **Themes.** Every theme is exactly three colors: base, secondary and contrast
   accent. `lib/themes.ts` derives the full UI token set from those three
   values: readable ink tinted toward the secondary color, muted/faint text,
@@ -247,38 +333,42 @@ src/
 ├─ main/                         # Electron main process
 │  ├─ index.ts                   # app lifecycle, window, security wiring
 │  ├─ security.ts                # trusted-frame check + network guard
-│  ├─ protocol.ts                # sundaze:// scheme + Range-aware MP3 streaming
+│  ├─ protocol.ts                # sundaze:// track Range streams + cover images
 │  ├─ db/
 │  │  ├─ schema.ts               # songs, playlists, playlist_songs
 │  │  └─ index.ts                # SQLite connection + Drizzle migrations
 │  ├─ ipc/
 │  │  ├─ handle.ts               # trusted-sender check + Zod validation
 │  │  └─ register.ts             # typed IPC handlers + native pickers
-│  ├─ library/service.ts         # MP3 scan/import, tags, fallbacks, missing check
+│  ├─ library/
+│  │  ├─ service.ts              # MP3 scan/import/remove, tags, missing check
+│  │  └─ covers.ts               # cover.jpg / folder.jpg discovery + MIME types
 │  └─ playlists/service.ts       # playlist CRUD + ordered membership
 ├─ preload/index.ts              # contextBridge API (sandbox-safe, bundled CJS)
 ├─ renderer/
 │  ├─ index.html
 │  └─ src/
 │     ├─ App.tsx                 # shell, view switching, overlays, focus refresh
-│     ├─ components/ui/          # shadcn-style Button, Slider, Switch, Dialog, Input, DropdownMenu
+│     ├─ components/ui/          # shadcn-style Button, Slider, Switch, Dialog, ConfirmDialog, Input, DropdownMenu
 │     ├─ components/layout/      # Sidebar, PlayerDock, Toaster, DropOverlay
-│     ├─ components/library/     # LibraryView, SongTable
-│     ├─ components/albums/      # AlbumsView, AlbumView, AlbumArtwork
+│     ├─ components/library/     # LibraryView, SongTable (covers, add, delete)
+│     ├─ components/albums/      # AlbumsView, AlbumView, AlbumArtwork (real cover + fallback)
 │     ├─ components/playlists/   # PlaylistView, PlaylistDialogs, AddSongsDialog
 │     ├─ components/settings/    # SettingsView (theme rotation + 43-theme picker)
-│     ├─ components/player/      # NowPlayingBars
-│     ├─ components/brand/       # SunMark
+│     ├─ components/player/      # NowPlayingView, NowPlayingBars
+│     ├─ components/brand/       # SunMark, CoverImage
 │     ├─ hooks/                  # useKeyboardShortcuts, useFileDrop, useThemeScheduler
 │     ├─ stores/                 # Zustand: ui, library, playlists, player, settings, toast
-│     ├─ lib/                    # cn(), formatters, themes.ts, albums.ts
+│     ├─ lib/                    # cn(), formatters, themes.ts, albums.ts, libraryActions.ts
 │     └─ index.css               # Tailwind v4 tokens, glass/art utilities, fonts, motion
-└─ shared/                       # channels, DTO types, Zod schemas (no Node APIs)
+└─ shared/                       # channels, DTO types, media URLs, Zod schemas (no Node APIs)
 
 drizzle/                         # generated SQL migrations + Drizzle metadata
 scripts/ensure-electron.mjs      # reliable Electron binary fetch/extract
-build/icon.svg|png               # app icon (window + .deb)
-electron-builder.yml             # packaging configuration
+scripts/rebuild-native.mjs       # Linux: force source rebuild; Win/mac: N-API prebuild
+build/icon.svg|png|ico           # app icons (window, .deb, Windows .exe/.ico)
+electron-builder.yml             # Linux deb + Windows NSIS packaging configuration
+.github/workflows/windows-build.yml # Windows x64 installer workflow (GitHub Actions)
 ```
 
 ## Data & persistence
@@ -297,6 +387,12 @@ electron-builder.yml             # packaging configuration
   table with cascading deletes).
 - **Re-imports:** selecting a file that is already indexed (same absolute path)
   counts as skipped; duplicates are never created.
+- **Removal:** deleting songs or albums only removes rows from `songs` (and
+  cascaded rows from `playlist_songs`). No files or folders are deleted.
+- **Covers:** not stored in SQLite — resolved from each song’s folder whenever
+  the library is listed, and served on demand by `sundaze://cover/<id>`. This
+  keeps existing libraries working with zero migration and picks up cover files
+  without re-importing.
 - **Settings:** stored per user in the renderer's local storage
   (`sundaze:settings:v1`) as `themeId`, `autoCycle` and `nextSwitchAt`. The
   default on first launch is theme 01 (Black · Cyan · Magenta) with auto-switch
@@ -320,13 +416,20 @@ pnpm db:generate
   (Vite dev server in development, bundled `file://` page in production) and
   validates its input with Zod before any application code runs.
 - Production CSP: `default-src 'self'; script-src 'self'; connect-src 'self'
-sundaze:; media-src 'self' sundaze: blob:; object-src 'none'; base-uri 'none';
-form-action 'none'; frame-ancestors 'none'`.
+sundaze:; media-src 'self' sundaze: blob:; img-src 'self' data: blob:
+sundaze:; object-src 'none'; base-uri 'none'; form-action 'none';
+frame-ancestors 'none'`.
 - `setWindowOpenHandler` denies new windows, `will-navigate` blocks navigation
   away from the app, `will-attach-webview` is prevented, and the application
   menu is removed.
 - The custom `sundaze://` scheme is registered as standard, secure, streaming,
   fetch-capable and CORS-enabled, and only serves database-backed library paths.
+  `sundaze://cover/<id>` resolves the image from the folder of that library
+  song only and restricts responses to `.jpg`, `.jpeg`, `.png` and `.webp`
+  image files.
+- Library removal IPC validates `songIds` with Zod (positive integers, bounded
+  array size) and only deletes database rows — it has no filesystem delete path
+  at all.
 - Theme sync over IPC is tightly validated: `sundaze:app:set-window-theme`
   accepts only `#RRGGBB` hex strings and updates the title bar overlay of the
   window that sent the message (never an arbitrary window).
@@ -343,6 +446,12 @@ form-action 'none'; frame-ancestors 'none'`.
   lights (Dune Ochre · Deep Umber · Turquoise) and soft pastels (Shell Pink ·
   Oxblood · Lacquer Red), with automatic contrast checks so text remains
   readable in every palette.
+- **Real covers, graceful fallbacks.** Album folders with image covers show the
+  artwork at every size — album cards, album detail, track rows, Add songs,
+  dock thumbnail and the large Now Playing cover — with consistent rounded
+  geometry, glass borders and dark shadows. Albums and tracks without a cover
+  get a palette-generated cover (album initial, concentric rings, floating sun
+  disc) or a neutral note-icon tile instead of an empty gap.
 - Thin, tall typography: Inter Tight ExtraLight/Light for display and titles,
   Inter Light for supporting copy, generous spacing and measured line lengths.
 - Motion is restrained: a slow floating sun mark, staggered fade-up on first
@@ -404,6 +513,48 @@ contrast color. The last column lists the three hex values in order.
 | 42  | Flamingo Pink · Plum Pink · **Electric Blue**      | `#F58EA4` `#B76E9B` `#0066FF` |
 | 43  | Charcoal · Sand · **Electric Blue**                | `#24262A` `#D6C7A8` `#2E7BFF` |
 
+## Windows build (GitHub Actions)
+
+A Windows x64 NSIS installer is built by
+`.github/workflows/windows-build.yml` on `windows-latest`, because building a
+Windows `.exe` from Linux needs Wine/NSIS tooling that is not required here.
+The workflow:
+
+1. Checks out the repo, installs pnpm 12.29.0 and Node 24.
+2. Runs `pnpm install --frozen-lockfile` (the post-install step fetches
+   Electron and sets up `better-sqlite3`; on Windows/macOS
+   `scripts/rebuild-native.mjs` uses the bundled N-API prebuild instead of
+   compiling from source).
+3. Runs `pnpm build:win` → `electron-builder --win nsis --x64 --publish never`.
+4. Uploads the artifact **`sundaze-windows-x64`**, containing
+   `Sundaze-Setup-<version>.exe` (for v1.2.0:
+   `Sundaze-Setup-1.2.0.exe`).
+
+How to run it:
+
+1. Push this repository (including `.github/`) to GitHub.
+2. Open the repository on GitHub → **Actions** → **Build Windows installer** →
+   **Run workflow** on the `master` branch. Pushing a tag like `v1.2.0` also
+   triggers it automatically.
+3. When the job finishes, download the **sundaze-windows-x64** artifact from
+   the workflow run and share the `.exe` inside with the Windows user.
+
+Notes for the Windows user:
+
+- The installer is **not code-signed** (no certificate configured), so Windows
+  SmartScreen may show “Windows protected your PC”; choose **More info → Run
+  anyway**. Signing can be added later with a Windows code-signing certificate.
+- The installer lets the user choose the install directory, creates Start menu
+  and desktop shortcuts, and installs per-user by default.
+- Settings and uploaded music do not come from this Ubuntu profile — the
+  Windows user starts with an empty library and adds MP3s via **Add files**,
+  **Add folder**, or drag-and-drop. Library and playlists persist in
+  `%APPDATA%\Sundaze\sundaze.db`; theme settings persist in the same user-data
+  folder.
+- To build locally on a Windows machine with the repo checked out, run
+  `pnpm install` then `pnpm build:win`; the installer is written to
+  `release\<version>\Sundaze-Setup-<version>.exe`.
+
 ## Linux notes
 
 ### Sandbox
@@ -439,31 +590,34 @@ packaged `.deb` avoids the dev binary altogether.
 
 ### Native module
 
-`better-sqlite3` is rebuilt from source for Electron by the post-install step
-and by `pnpm rebuild:native` (which forces the compile with
-`npm_config_force_build=1`). The compiled binding is
-`node_modules/better-sqlite3/build/Release/better_sqlite3.node`. Packaging keeps
+`better-sqlite3` is rebuilt from source for Electron on Linux by the
+post-install step and by `pnpm rebuild:native` (`scripts/rebuild-native.mjs`,
+which forces the compile with `npm_config_force_build=1`). The compiled binding
+is `node_modules/better-sqlite3/build/Release/better_sqlite3.node`. On Windows
+and macOS the package’s bundled N-API prebuild for that platform is used
+instead of compiling; the script verifies it exists. Packaging keeps
 `better-sqlite3` unpacked from the asar archive (`asarUnpack`).
 
 ### Packaging
 
-`electron-builder.yml` targets a Debian package (`deb`, x64):
+`electron-builder.yml` targets a Debian package (`deb`, x64) and a Windows
+NSIS installer (`win`, x64, built via GitHub Actions):
 
 - app id `app.sundaze.player`, product name **Sundaze**
-- executable `sundaze`, desktop category `AudioVideo;Audio;Player;`
-- bundled icon `build/icon.png`
-- Drizzle migrations copied to `resources/drizzle`
-- `better-sqlite3` unpacked from `app.asar`
+- Linux executable `sundaze`, category `AudioVideo`
+- bundled icons `build/icon.png` (Linux) and `build/icon.ico` (Windows)
+- Drizzle migrations copied to `resources/drizzle` (both platforms)
+- `better-sqlite3` (including its Windows prebuild) unpacked from `app.asar`
 
 ```bash
 pnpm build:linux
-# → release/1.1.0/sundaze_1.1.0_amd64.deb
+# → release/1.2.0/sundaze_1.2.0_amd64.deb
 ```
 
 Install and launch:
 
 ```bash
-sudo apt install ./release/1.1.0/sundaze_1.1.0_amd64.deb
+sudo apt install ./release/1.2.0/sundaze_1.2.0_amd64.deb
 sundaze
 ```
 
@@ -473,25 +627,32 @@ yourself.
 
 ## Manual test checklist
 
-1. `pnpm dev` — the Library opens with the Sundaze shell and version `v1.1.0`.
-2. **Add folder** — choose a folder containing `.mp3` and `.MP3` files in
-   subfolders. A toast reports how many songs were added and the table lists
-   them with title, artist, album and duration.
-3. **Drag and drop** — drag MP3 files from your file manager onto the window.
-   The upload card appears while dragging; dropping adds the songs without
-   copying them. Re-dropping the same files reports that they are already in
-   your library; non-MP3 files are ignored.
-4. Click a row — playback starts, the dock shows the song, play turns into
-   pause, the active row shows moving accent-colored bars, and the title
-   updates.
-5. **Add files** — select an untagged MP3; its title falls back to the filename
-   and artist/album show `Unknown artist` / `Unknown album`.
-6. **Albums** — open **Albums** in the sidebar. Each album shows generated
-   cover art, artist, song count and duration. Press a card’s round play button
-   to play the album from its lowest track number; click the card to open the
-   album view, verify tracks are ordered by track number, and press **Play
-   album** or click any track. The player dock and queue should stay within
-   that album.
+1. `pnpm dev` — the Library opens with the Sundaze shell and version `v1.2.0`.
+2. **Covers in Library** — songs whose folders contain a cover (for example
+   `cover.jpg` or `Cover.jpg`) show that image as a thumbnail in each row; songs
+   without one show the generated note-icon fallback. The bottom dock shows the
+   current song’s cover once you start playing.
+3. **Now Playing screen** — start a song and click the cover/title area at the
+   left of the bottom dock. Verify the large cover, title, artist, album
+   shortcut (opens the album), queue position, seek bar with times, previous /
+   play-pause / next buttons and volume slider all work. Press **Back** to
+   return to the previous view. Test with a song that has a cover and one that
+   does not (generated initial fallback).
+4. **Albums & covers** — open **Albums** in the sidebar. Every card with a
+   cover file in its folder shows that artwork; albums without a cover show the
+   generated palette cover. Press a card’s round play button to play the album
+   from its lowest track number; click the card to open the album view, verify
+   the header cover and track ordering, and press **Play album** or click any
+   track. The player dock and queue should stay within that album.
+5. **Remove a song** — press the trash icon on a library or album track row.
+   The song disappears from the library and any playlist, a toast confirms
+   files stay on disk, and if it was playing the dock resets to “Not playing”.
+   Verify the MP3 still exists in your file manager.
+6. **Remove an album** — press the trash icon on an album card (top-left of the
+   cover) or in the album detail header. The confirmation dialog states how
+   many songs will be removed; confirming removes the album from the library
+   and its songs from playlists. Verify the album’s folder and cover file are
+   still on disk.
 7. **Settings & themes** — open **Settings**:
    - Auto-switch starts on, theme 01 is active, and the countdown ticks down
      from `10:00`. While rotation is on, the theme cards are dimmed and
@@ -501,8 +662,8 @@ yourself.
    - Pick several cards — e.g. 01 (dark neon), 02 (dune ochre), 06 (chalk
      white), 31 (glacier/lemon), 43 (charcoal/sand). Every surface should
      recolor immediately: sidebar, library rows, album covers, player dock,
-     play button, sliders, dialogs, dropdown menus, toasts, glass cards, the
-     sun mark and the native window title bar.
+     Now Playing screen, play button, sliders, dialogs, dropdown menus, toasts,
+     glass cards, the sun mark and the native window title bar.
    - Reload or restart: the chosen theme and auto-off state persist.
    - Toggle auto-switch on: the countdown resets to `10:00` and after ten
      minutes (or a system clock jump) the next theme in catalog order applies
@@ -518,23 +679,33 @@ yourself.
     row shows **File missing**, is disabled, and no longer counts toward total
     duration. Rename it back and focus again to restore it. Albums update
     automatically.
-12. `pnpm typecheck && pnpm lint && pnpm build` should pass.
+12. `pnpm format:check && pnpm typecheck && pnpm lint && pnpm build` should pass.
 13. Install the `.deb`, launch it, confirm the DB is created/migrated in
     `~/.config/Sundaze/sundaze.db`, and confirm the songs uploaded earlier are
-    already listed and playable (and add/upload more via picker or drop).
-    Settings persist inside `~/.config/Sundaze/Local Storage`.
+    already listed and playable, with their covers, Now Playing screen, theme
+    settings and deletion working (and add/upload more via picker or drop).
+14. **Windows CI** — push to GitHub and run **Actions → Build Windows
+    installer** (or push a `v*` tag). Download the `sundaze-windows-x64`
+    artifact and verify it contains `Sundaze-Setup-1.2.0.exe`.
 
 ## Scope & known limits
 
-- MP3 only (v1). Non-MP3 files dropped directly are ignored with a toast;
+- MP3 only. Non-MP3 files dropped directly are ignored with a toast;
   `.mp3`-named files that cannot be decoded fail gracefully and are counted as
   unreadable during import.
-- Album covers are generated from the active theme palette; embedded cover art
-  is not extracted in v1.
-- No lyrics, search-in-library, shuffle, repeat or playlist reordering in v1.
-- Removing an indexed song from the library is not a v1 feature; deleting or
-  moving the source file marks it missing.
-- Playback queue is a snapshot of the list at the moment you press play.
+- Album covers are discovered from image files in the album folder; embedded
+  cover art inside MP3 ID3 tags is not extracted. Albums/songs without an image
+  use generated theme artwork.
+- No lyrics, search-in-library, shuffle, repeat or playlist reordering.
+- Deleting songs or albums removes them from Sundaze only; original files on
+  disk are never deleted. Moving or deleting a source file marks its row
+  **File missing**.
+- Playback queue is a snapshot of the list at the moment you press play;
+  removing a song updates both queue and player.
 - Theme rotation runs while the app is open. Missed ten-minute intervals are
   applied on the next launch if auto-switch was left on; while the app stays
   closed no wall-clock themes are shown.
+- The Windows installer is unsigned, so SmartScreen may warn until a
+  code-signing certificate is configured.
+- Your Ubuntu library, playlists and settings are per-user and do not transfer
+  to a Windows installation automatically.

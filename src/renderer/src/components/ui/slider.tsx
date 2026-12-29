@@ -27,6 +27,7 @@ function Slider({
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         data-slot="slider-thumb"
+        aria-label={props["aria-label"]}
         className="block size-3 rounded-full border border-ink/15 bg-card shadow-[0_1px_5px_rgba(0,0,0,0.3)] transition-[transform,box-shadow] duration-300 ease-silk hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
     </SliderPrimitive.Root>

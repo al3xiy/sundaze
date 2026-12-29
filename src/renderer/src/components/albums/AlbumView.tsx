@@ -1,11 +1,12 @@
 import { useMemo } from "react"
-import { RiPlayFill } from "@remixicon/react"
+import { RiDeleteBinLine, RiPlayFill } from "@remixicon/react"
 
 import { AlbumArtwork } from "@/components/albums/AlbumArtwork"
 import { SongTable } from "@/components/library/SongTable"
 import { Button } from "@/components/ui/button"
 import { buildAlbums, findAlbum, type Album } from "@/lib/albums"
 import { formatTotalDuration, pluralize } from "@/lib/format"
+import { removeSongsFromLibrary } from "@/lib/libraryActions"
 import { useLibraryStore } from "@/stores/useLibraryStore"
 import { usePlayerStore } from "@/stores/usePlayerStore"
 import { useToastStore } from "@/stores/useToastStore"
@@ -15,6 +16,7 @@ export function AlbumView({ albumId }: { albumId: string }) {
   const songs = useLibraryStore((state) => state.songs)
   const playQueue = usePlayerStore((state) => state.playQueue)
   const setView = useUiStore((state) => state.setView)
+  const openConfirm = useUiStore((state) => state.openConfirm)
   const push = useToastStore((state) => state.push)
   const albums = useMemo(() => buildAlbums(songs), [songs])
   const album = findAlbum(albums, albumId)
@@ -52,6 +54,24 @@ export function AlbumView({ albumId }: { albumId: string }) {
   }
 
   const hasPlayable = album.songs.some((song) => !song.missing)
+
+  const handleRemoveAlbum = (target: Album) => {
+    openConfirm({
+      title: "Remove this album from your library?",
+      description: `This removes "${target.title}" (${target.trackCount} ${pluralize(target.trackCount, "song")}) from Sundaze and any playlists. Your MP3 files and cover image stay on disk.`,
+      confirmLabel: "Remove album",
+      onConfirm: async () => {
+        const ok = await removeSongsFromLibrary(
+          target.songs.map((song) => song.id),
+          `Removed "${target.title}" from your library. Files stay on disk.`
+        )
+        if (ok) {
+          setView({ type: "albums" })
+        }
+      },
+    })
+  }
+
   const titleSize =
     album.title.length > 30
       ? "text-[40px] leading-[0.96]"
@@ -90,6 +110,17 @@ export function AlbumView({ albumId }: { albumId: string }) {
             title="Back to Albums"
           >
             Albums
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => handleRemoveAlbum(album)}
+            aria-label={`Remove album ${album.title} from library`}
+            title="Remove album from library (files stay on disk)"
+            className="hover:bg-destructive/10 hover:text-destructive"
+          >
+            <RiDeleteBinLine className="size-4" />
           </Button>
           <Button
             type="button"

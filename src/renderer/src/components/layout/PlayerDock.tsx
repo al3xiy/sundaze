@@ -10,11 +10,13 @@ import {
   RiVolumeUpLine,
 } from "@remixicon/react"
 
+import { CoverImage } from "@/components/brand/CoverImage"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { displayArtist, formatTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { usePlayerStore } from "@/stores/usePlayerStore"
+import { useUiStore } from "@/stores/useUiStore"
 
 interface ScrubState {
   songId: number
@@ -32,6 +34,7 @@ export function PlayerDock() {
   const previous = usePlayerStore((state) => state.previous)
   const seekTo = usePlayerStore((state) => state.seekTo)
   const setVolume = usePlayerStore((state) => state.setVolume)
+  const setView = useUiStore((state) => state.setView)
 
   const [scrub, setScrub] = useState<ScrubState | null>(null)
 
@@ -54,42 +57,59 @@ export function PlayerDock() {
   return (
     <footer className="relative z-20 flex h-[104px] shrink-0 items-center border-t border-line bg-card/55 px-8 backdrop-blur-2xl">
       <div className="grid w-full grid-cols-[minmax(190px,1fr)_minmax(320px,1.5fr)_minmax(150px,1fr)] items-center gap-6">
-        {/* Now playing */}
-        <div className="flex min-w-0 items-center gap-4">
-          <div
-            className={cn(
-              "relative grid size-[56px] shrink-0 place-items-center overflow-hidden rounded-[18px] border border-[var(--glass-border)] shadow-[inset_0_1px_0_var(--glass-highlight),0_12px_24px_-16px_rgba(0,0,0,0.45)] transition-colors duration-500",
-              hasSong ? "art-tile-active" : "art-tile"
-            )}
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_22%,rgba(255,255,255,0.5),transparent_55%)]" />
-            <RiMusicLine
-              aria-hidden="true"
-              className={cn(
-                "relative size-[20px] transition-colors duration-500",
-                hasSong ? "text-primary-foreground" : "text-ink/35"
-              )}
-            />
-          </div>
-          <div
+        {/* Now playing — click to open the full track screen */}
+        <button
+          type="button"
+          disabled={!hasSong}
+          onClick={() => setView({ type: "now-playing" })}
+          aria-label={hasSong ? "Open now playing screen" : undefined}
+          title={hasSong ? "Open now playing screen" : undefined}
+          className={cn(
+            "-ml-2 flex min-w-0 items-center gap-4 rounded-2xl p-2 text-left transition-colors duration-300 ease-silk outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            hasSong ? "cursor-pointer hover:bg-card/50" : "cursor-default"
+          )}
+        >
+          <CoverImage
+            src={currentSong?.coverUrl ?? null}
+            alt={currentSong ? `${currentSong.title} cover` : ""}
+            className="size-[56px] shrink-0 rounded-[18px] border border-[var(--glass-border)] shadow-[inset_0_1px_0_var(--glass-highlight),0_12px_24px_-16px_rgba(0,0,0,0.45)]"
+            imageClassName="object-cover"
+            fallback={
+              <span
+                className={cn(
+                  "grid size-full place-items-center",
+                  hasSong ? "art-tile-active" : "art-tile"
+                )}
+              >
+                <RiMusicLine
+                  aria-hidden="true"
+                  className={cn(
+                    "size-[20px]",
+                    hasSong ? "text-primary-foreground" : "text-ink/35"
+                  )}
+                />
+              </span>
+            }
+          />
+          <span
             key={currentSong?.id ?? "idle"}
-            className="animate-track-in min-w-0"
+            className="animate-track-in min-w-0 flex-1"
           >
-            <p
+            <span
               className={cn(
-                "truncate font-display text-[17px] leading-tight font-light tracking-[-0.01em]",
+                "block truncate font-display text-[17px] leading-tight font-light tracking-[-0.01em]",
                 hasSong ? "text-ink" : "text-ink/65"
               )}
             >
               {currentSong ? currentSong.title : "Not playing"}
-            </p>
-            <p className="mt-1 truncate text-[11.5px] font-light tracking-[0.01em] text-faint">
+            </span>
+            <span className="mt-1 block truncate text-[11.5px] font-light tracking-[0.01em] text-faint">
               {currentSong
                 ? displayArtist(currentSong.artist)
                 : "Choose a song from your library"}
-            </p>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
 
         {/* Transport + seek */}
         <div className="flex min-w-0 flex-col items-center gap-2.5">

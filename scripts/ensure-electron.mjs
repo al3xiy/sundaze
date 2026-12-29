@@ -104,15 +104,12 @@ if (process.platform === "linux") {
 const fallback = spawnSync(
   process.execPath,
   [join(electronDir, "install.js")],
-  {
-    stdio: "inherit",
-    env: { ...process.env, electron_config_cache: dirname(zipPath) },
-  }
+  { stdio: "inherit" }
 )
 
 if (fallback.status !== 0) {
   console.error(
-    "[sundaze] Electron could not be extracted. Install `unzip` and run `pnpm install` again."
+    "[sundaze] Electron could not be extracted. On Linux install `unzip` and run `pnpm install` again."
   )
 }
 

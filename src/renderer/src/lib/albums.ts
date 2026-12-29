@@ -9,6 +9,8 @@ export interface Album {
   songs: Song[]
   trackCount: number
   durationSeconds: number
+  /** `sundaze://cover/<id>` from the first song in the album with cover art. */
+  coverUrl: string | null
 }
 
 /**
@@ -19,7 +21,7 @@ export interface Album {
 export function buildAlbums(songs: Song[]): Album[] {
   const groups = new Map<
     string,
-    { title: string; artist: string; songs: Song[] }
+    { title: string; artist: string; songs: Song[]; coverUrl: string | null }
   >()
 
   for (const song of songs) {
@@ -33,10 +35,14 @@ export function buildAlbums(songs: Song[]): Album[] {
         title: displayAlbum(song.album),
         artist: displayArtist(song.artist),
         songs: [],
+        coverUrl: null,
       }
       groups.set(id, group)
     }
     group.songs.push(song)
+    if (!group.coverUrl && song.coverUrl) {
+      group.coverUrl = song.coverUrl
+    }
   }
 
   const albums: Album[] = []
@@ -63,6 +69,7 @@ export function buildAlbums(songs: Song[]): Album[] {
         (total, song) => total + (song.missing ? 0 : song.durationSeconds),
         0
       ),
+      coverUrl: group.coverUrl,
     })
   }
 

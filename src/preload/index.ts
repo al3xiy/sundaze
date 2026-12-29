@@ -49,6 +49,7 @@ const sundazeApi: SundazeApi = {
       }
       return invoke(IPC_CHANNELS.libraryImportPaths, { paths })
     },
+    remove: (input) => invoke(IPC_CHANNELS.libraryRemoveSongs, input),
   },
   playlists: {
     list: () => invoke(IPC_CHANNELS.playlistsList),

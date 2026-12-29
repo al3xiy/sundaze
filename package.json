@@ -2,7 +2,7 @@
   "name": "sundaze",
   "productName": "Sundaze",
   "desktopName": "sundaze.desktop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A quiet, offline music player for your local collection.",
   "author": "Sundaze",
   "license": "MIT",
@@ -21,11 +21,11 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
-    "rebuild:native": "npm_config_force_build=1 electron-rebuild -f -w better-sqlite3 --build-from-source",
-    "postinstall": "node scripts/ensure-electron.mjs && electron-builder install-app-deps && npm_config_force_build=1 electron-rebuild -f -w better-sqlite3 --build-from-source",
+    "rebuild:native": "node scripts/rebuild-native.mjs",
+    "postinstall": "node scripts/ensure-electron.mjs && electron-builder install-app-deps && node scripts/rebuild-native.mjs",
     "build:linux": "pnpm build && electron-builder --linux deb",
+    "build:win": "pnpm build && electron-builder --win nsis --x64 --publish never",
     "build:dir": "pnpm build && electron-builder --linux dir"
   },
   "dependencies": {

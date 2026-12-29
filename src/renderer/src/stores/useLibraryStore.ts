@@ -2,6 +2,7 @@ import { create } from "zustand"
 import type { ImportResult, Song } from "@shared/types"
 
 import { getErrorMessage, pluralize } from "@/lib/format"
+import { usePlaylistStore } from "@/stores/usePlaylistStore"
 import { useToastStore, type ToastTone } from "@/stores/useToastStore"
 
 type LibraryStatus = "idle" | "loading" | "ready" | "error"
@@ -16,6 +17,7 @@ interface LibraryState {
   addFiles: () => Promise<void>
   addFolder: () => Promise<void>
   importDropped: (files: readonly unknown[]) => Promise<void>
+  removeSongs: (songIds: number[]) => Promise<number>
   markMissing: (songId: number) => void
 }
 
@@ -100,6 +102,24 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
       runImport("folder", () => window.sundaze.library.addFolder()),
     importDropped: (files) =>
       runImport("drop", () => window.sundaze.library.importDropped(files)),
+    removeSongs: async (songIds) => {
+      const uniqueIds = [...new Set(songIds)]
+      if (uniqueIds.length === 0) {
+        return 0
+      }
+      const { removed } = await window.sundaze.library.remove({
+        songIds: uniqueIds,
+      })
+      await get().load()
+      const playlistStore = usePlaylistStore.getState()
+      await playlistStore.loadPlaylists()
+      if (playlistStore.activePlaylistId !== null) {
+        await usePlaylistStore
+          .getState()
+          .loadPlaylist(playlistStore.activePlaylistId)
+      }
+      return removed
+    },
     markMissing: (songId) => {
       set((state) => ({
         songs: state.songs.map((song) =>

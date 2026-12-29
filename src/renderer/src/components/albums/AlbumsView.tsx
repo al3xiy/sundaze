@@ -1,10 +1,11 @@
 import { useMemo } from "react"
-import { RiPlayFill } from "@remixicon/react"
+import { RiDeleteBinLine, RiPlayFill } from "@remixicon/react"
 
 import { AlbumArtwork } from "@/components/albums/AlbumArtwork"
 import { Button } from "@/components/ui/button"
 import { buildAlbums, type Album } from "@/lib/albums"
 import { formatTotalDuration, pluralize } from "@/lib/format"
+import { removeSongsFromLibrary } from "@/lib/libraryActions"
 import { cn } from "@/lib/utils"
 import { useLibraryStore } from "@/stores/useLibraryStore"
 import { usePlayerStore } from "@/stores/usePlayerStore"
@@ -15,6 +16,7 @@ export function AlbumsView() {
   const songs = useLibraryStore((state) => state.songs)
   const playQueue = usePlayerStore((state) => state.playQueue)
   const setView = useUiStore((state) => state.setView)
+  const openConfirm = useUiStore((state) => state.openConfirm)
   const push = useToastStore((state) => state.push)
   const albums = useMemo(() => buildAlbums(songs), [songs])
 
@@ -34,6 +36,20 @@ export function AlbumsView() {
       return
     }
     playQueue(album.songs, firstPlayable)
+  }
+
+  const handleRemoveAlbum = (album: Album) => {
+    openConfirm({
+      title: "Remove this album from your library?",
+      description: `This removes "${album.title}" (${album.trackCount} ${pluralize(album.trackCount, "song")}) from Sundaze and any playlists. Your MP3 files and cover image stay on disk.`,
+      confirmLabel: "Remove album",
+      onConfirm: async () => {
+        await removeSongsFromLibrary(
+          album.songs.map((song) => song.id),
+          `Removed "${album.title}" from your library. Files stay on disk.`
+        )
+      },
+    })
   }
 
   return (
@@ -144,6 +160,16 @@ export function AlbumsView() {
                     </p>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleRemoveAlbum(album)}
+                  aria-label={`Remove album ${album.title} from library`}
+                  title="Remove album from library (files stay on disk)"
+                  className="pointer-events-auto absolute top-5 left-5 z-20 inline-flex size-9 items-center justify-center rounded-full border border-[var(--glass-border)] bg-background/65 text-ink/80 shadow-[0_6px_18px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md transition-all duration-300 ease-silk outline-none hover:bg-destructive hover:text-destructive-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <RiDeleteBinLine aria-hidden="true" className="size-4" />
+                </button>
 
                 <button
                   type="button"
