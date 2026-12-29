@@ -1,7 +1,11 @@
 import { create } from "zustand"
 
 export type AppView =
-  { type: "library" } | { type: "playlist"; playlistId: number }
+  | { type: "library" }
+  | { type: "albums" }
+  | { type: "album"; albumId: string }
+  | { type: "playlist"; playlistId: number }
+  | { type: "settings" }
 
 export type PlaylistDialog =
   | { mode: "create"; addSongId?: number }

@@ -28,6 +28,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -40,15 +41,16 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Sundaze palette */
-  --color-ink: #171614;
-  --color-bone: #f6f5f2;
-  --color-mist: #efede8;
-  --color-line: rgba(23, 22, 20, 0.08);
-  --color-muted-ink: #6e6a63;
-  --color-faint: #9c978e;
-  --color-sun: #e79f50;
-  --color-sage: #7f9a75;
+  /* Sundaze semantic aliases — all driven by the active theme. */
+  --color-ink: var(--foreground);
+  --color-bone: var(--background);
+  --color-mist: var(--muted);
+  --color-line: var(--border);
+  --color-muted-ink: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-sun: var(--accent-strong);
+  --color-sage: var(--positive);
+  --color-accent-strong: var(--accent-strong);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -61,34 +63,47 @@
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/*
+ * Fallback palette (theme 1: Black · Cyan · Magenta).
+ * The real values are applied synchronously by initializeSettings() before
+ * the first React render, so the UI never flashes an un-themed frame.
+ */
 :root {
   --radius: 0.875rem;
-  --background: #f6f5f2;
-  --foreground: #171614;
-  --card: #fbfaf8;
-  --card-foreground: #171614;
-  --popover: #ffffff;
-  --popover-foreground: #171614;
-  --primary: #171614;
-  --primary-foreground: #fbfaf8;
-  --secondary: #efede8;
-  --secondary-foreground: #171614;
-  --muted: #efede8;
-  --muted-foreground: #6e6a63;
-  --accent: #efede8;
-  --accent-foreground: #171614;
-  --destructive: #c24b3a;
-  --border: rgba(23, 22, 20, 0.08);
-  --input: rgba(23, 22, 20, 0.1);
-  --ring: rgba(23, 22, 20, 0.28);
-  --sidebar: #f0eee9;
-  --sidebar-foreground: #171614;
-  --sidebar-primary: #171614;
-  --sidebar-primary-foreground: #fbfaf8;
-  --sidebar-accent: rgba(255, 255, 255, 0.7);
-  --sidebar-accent-foreground: #171614;
-  --sidebar-border: rgba(23, 22, 20, 0.06);
-  --sidebar-ring: rgba(23, 22, 20, 0.28);
+  --background: #0a0b0e;
+  --foreground: #abeef9;
+  --theme-secondary: #22d3ee;
+  --card: #191a1c;
+  --card-foreground: #abeef9;
+  --popover: #1f2022;
+  --popover-foreground: #abeef9;
+  --primary: #ff2e93;
+  --primary-foreground: #0b0b0c;
+  --secondary: #1a2226;
+  --secondary-foreground: #abeef9;
+  --muted: #1a2226;
+  --muted-foreground: #719ca4;
+  --accent: #ff2e93;
+  --accent-foreground: #0b0b0c;
+  --destructive: #ff7a75;
+  --destructive-foreground: #0b0b0c;
+  --border: rgba(171, 238, 249, 0.16);
+  --input: rgba(171, 238, 249, 0.22);
+  --ring: rgba(255, 46, 147, 0.65);
+  --faint: #54737a;
+  --accent-strong: #ff2e93;
+  --positive: #8be0a4;
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.18);
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --sidebar: #0a0b0e;
+  --sidebar-foreground: #abeef9;
+  --sidebar-primary: #ff2e93;
+  --sidebar-primary-foreground: #0b0b0c;
+  --sidebar-accent: #191a1c;
+  --sidebar-accent-foreground: #abeef9;
+  --sidebar-border: rgba(171, 238, 249, 0.16);
+  --sidebar-ring: rgba(255, 46, 147, 0.65);
 }
 
 @layer base {
@@ -128,7 +143,153 @@
   }
 
   ::selection {
-    background: rgba(231, 159, 80, 0.24);
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+@layer components {
+  /* Frosted glass card used for library panels, playlist panels and empty states. */
+  .glass-panel {
+    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--card) 58%, transparent);
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.04),
+      0 36px 70px -48px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+  }
+
+  /* The brand sun disc: recolors automatically to each theme's contrast color. */
+  .sun-disc {
+    background:
+      radial-gradient(
+        circle at 32% 26%,
+        color-mix(in srgb, var(--accent) 18%, #ffffff) 0%,
+        color-mix(in srgb, var(--accent) 55%, transparent) 26%,
+        transparent 48%
+      ),
+      radial-gradient(
+        circle at 50% 55%,
+        color-mix(in srgb, var(--accent) 80%, #ffffff) 0%,
+        var(--accent) 50%,
+        color-mix(in srgb, var(--accent) 78%, #000000) 100%
+      );
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.55),
+      inset 0 -14px 22px rgba(0, 0, 0, 0.2),
+      0 22px 36px -16px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  /* Compact version of the sun disc used by the sidebar brand mark. */
+  .sun-mark-disc {
+    background:
+      radial-gradient(
+        circle at 32% 28%,
+        color-mix(in srgb, var(--accent) 20%, #ffffff) 0%,
+        color-mix(in srgb, var(--accent) 58%, transparent) 34%,
+        transparent 52%
+      ),
+      radial-gradient(
+        circle at 50% 55%,
+        color-mix(in srgb, var(--accent) 80%, #ffffff) 0%,
+        var(--accent) 52%,
+        color-mix(in srgb, var(--accent) 78%, #000000) 100%
+      );
+    box-shadow:
+      inset 0 -3px 5px rgba(0, 0, 0, 0.22),
+      0 4px 9px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  /* Accent-filled square tile for playlist/empty-state artwork. */
+  .accent-tile {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 55%, #ffffff) 0%,
+      var(--accent) 58%,
+      color-mix(in srgb, var(--accent) 76%, #000000) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 16px 30px -18px color-mix(in srgb, var(--accent) 60%, transparent);
+    color: var(--primary-foreground);
+  }
+
+  /* Neutral album/dock artwork placeholder. */
+  .art-tile {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--foreground) 8%, var(--card)) 0%,
+      color-mix(in srgb, var(--foreground) 15%, var(--background)) 100%
+    );
+  }
+
+  /* Active dock artwork tinted with the theme contrast color. */
+  .art-tile-active {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 30%, var(--card)) 0%,
+      color-mix(in srgb, var(--accent) 64%, var(--card)) 58%,
+      color-mix(in srgb, var(--accent) 86%, var(--foreground)) 100%
+    );
+  }
+
+  /* Album cover art — built entirely from the three theme colors. */
+  .album-cover {
+    background:
+      radial-gradient(
+        circle at 82% 14%,
+        color-mix(in srgb, var(--accent) 72%, transparent) 0%,
+        transparent 46%
+      ),
+      radial-gradient(
+        circle at 12% 92%,
+        color-mix(in srgb, var(--theme-secondary) 58%, transparent) 0%,
+        transparent 56%
+      ),
+      linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--card) 86%, var(--accent)) 0%,
+        color-mix(in srgb, var(--background) 82%, var(--theme-secondary)) 100%
+      );
+  }
+
+  .ambient-accent {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 20%, transparent) 0%,
+      transparent 66%
+    );
+  }
+
+  .ambient-secondary {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--theme-secondary) 24%, transparent) 0%,
+      transparent 66%
+    );
+  }
+
+  .ambient-top {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glass-highlight) 55%, transparent) 0%,
+      transparent 28%
+    );
+  }
+
+  .empty-glow {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+      transparent 65%
+    );
+  }
+
+  .soft-accent-glow {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 36%, transparent) 0%,
+      transparent 65%
+    );
   }
 }
 
@@ -143,7 +304,8 @@
 
   .scroll-area {
     scrollbar-width: thin;
-    scrollbar-color: rgba(23, 22, 20, 0.14) transparent;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 20%, transparent)
+      transparent;
   }
 
   .scroll-area::-webkit-scrollbar {
@@ -157,7 +319,7 @@
   .scroll-area::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 999px;
-    background: rgba(23, 22, 20, 0.14);
+    background: color-mix(in srgb, var(--foreground) 20%, transparent);
     background-clip: content-box;
   }
 

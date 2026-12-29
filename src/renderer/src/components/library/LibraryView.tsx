@@ -16,13 +16,13 @@ function SunArtwork() {
       aria-hidden="true"
       className="relative grid size-[124px] shrink-0 place-items-center"
     >
-      <div className="absolute inset-0 rounded-full border border-white/85 bg-white/40 shadow-[0_24px_50px_-32px_rgba(23,22,20,0.38),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-sm" />
-      <div className="absolute inset-[9px] rounded-full border border-ink/[0.045]" />
-      <div className="animate-sun relative size-[70px] rounded-full bg-[radial-gradient(circle_at_32%_26%,rgba(255,248,230,0.95)_0%,rgba(255,224,170,0.85)_22%,transparent_46%),radial-gradient(circle_at_50%_55%,#f4c074_0%,#eda353_48%,#de8343_78%,#c96f38_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_-14px_20px_rgba(160,72,25,0.22),0_22px_34px_-16px_rgba(201,111,56,0.55)]">
+      <div className="absolute inset-0 rounded-full border border-[var(--glass-border)] bg-card/50 shadow-[0_24px_50px_-32px_rgba(0,0,0,0.45),inset_0_1px_0_var(--glass-highlight)] backdrop-blur-sm" />
+      <div className="absolute inset-[9px] rounded-full border border-ink/[0.07]" />
+      <div className="sun-disc animate-sun relative size-[70px] rounded-full">
         <span className="absolute inset-[7px] rounded-full border border-white/25" />
-        <span className="absolute top-[15%] left-[19%] h-[20%] w-[33%] rounded-full bg-white/45 blur-md" />
+        <span className="absolute top-[15%] left-[19%] h-[20%] w-[33%] rounded-full bg-white/40 blur-md" />
       </div>
-      <span className="absolute top-[24px] right-[18px] size-[6px] rounded-full bg-white/90 shadow-[0_2px_5px_rgba(23,22,20,0.1)]" />
+      <span className="absolute top-[24px] right-[18px] size-[6px] rounded-full bg-[var(--glass-highlight)] shadow-[0_2px_5px_rgba(0,0,0,0.15)]" />
     </div>
   )
 }
@@ -104,7 +104,7 @@ export function LibraryView() {
 
       {hasSongs ? (
         <section
-          className="animate-rise relative mt-[18px] overflow-hidden rounded-[30px] border border-white/80 bg-white/55 shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm"
+          className="glass-panel animate-rise relative mt-[18px] overflow-hidden rounded-[30px]"
           style={{ animationDelay: "170ms" }}
         >
           <SongTable
@@ -114,16 +114,16 @@ export function LibraryView() {
         </section>
       ) : (
         <section
-          className="animate-rise relative mt-[18px] flex min-h-[290px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[30px] border border-white/80 bg-white/55 px-8 py-5 text-center shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm"
+          className="glass-panel animate-rise relative mt-[18px] flex min-h-[290px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[30px] px-8 py-5 text-center"
           style={{ animationDelay: "170ms" }}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 size-[400px] -translate-x-1/2 -translate-y-[62%] rounded-full bg-[radial-gradient(circle,rgba(244,207,151,0.26)_0%,rgba(244,207,151,0)_65%)]"
+            className="empty-glow pointer-events-none absolute top-1/2 left-1/2 size-[400px] -translate-x-1/2 -translate-y-[62%] rounded-full"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+            className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[var(--glass-highlight)] to-transparent"
           />
 
           <SunArtwork />
@@ -137,7 +137,7 @@ export function LibraryView() {
             they live; nothing is copied or sent anywhere.
           </p>
 
-          <div className="relative mt-4 inline-flex items-center gap-2.5 rounded-full border border-line bg-white/70 px-4 py-1.5 text-[9.5px] font-medium tracking-[0.22em] text-muted-ink uppercase">
+          <div className="relative mt-4 inline-flex items-center gap-2.5 rounded-full border border-line bg-card/70 px-4 py-1.5 text-[9.5px] font-medium tracking-[0.22em] text-muted-ink uppercase">
             <span className="size-1 rounded-full bg-sun" />
             MP3 · Local only
           </div>

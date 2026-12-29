@@ -18,7 +18,7 @@ export function NowPlayingBars({
         <span
           key={index}
           className={cn(
-            "w-[2px] origin-bottom rounded-full bg-ink",
+            "w-[2px] origin-bottom rounded-full bg-sun",
             playing ? "eq-bar" : "opacity-50"
           )}
           style={{

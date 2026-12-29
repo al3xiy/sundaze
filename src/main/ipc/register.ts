@@ -8,6 +8,7 @@ import {
   noInputSchema,
   playlistSongInputSchema,
   renamePlaylistInputSchema,
+  windowThemeInputSchema,
 } from "../../shared/validation"
 import type { DatabaseHandle } from "../db"
 import { importMp3Paths, listSongs } from "../library/service"
@@ -75,6 +76,22 @@ async function addFolder(
 
 export function registerIpcHandlers(database: DatabaseHandle): void {
   registerHandler(IPC_CHANNELS.appInfo, noInputSchema, () => getAppInfo())
+  registerHandler(
+    IPC_CHANNELS.appSetWindowTheme,
+    windowThemeInputSchema,
+    ({ backgroundColor, symbolColor }, event) => {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      if (!window || window.isDestroyed()) {
+        return
+      }
+      window.setBackgroundColor(backgroundColor)
+      window.setTitleBarOverlay({
+        color: backgroundColor,
+        symbolColor,
+        height: 52,
+      })
+    }
+  )
 
   registerHandler(IPC_CHANNELS.libraryList, noInputSchema, () =>
     listSongs(database)

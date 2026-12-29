@@ -52,16 +52,14 @@ export function PlayerDock() {
         : RiVolumeUpLine
 
   return (
-    <footer className="relative z-20 flex h-[104px] shrink-0 items-center border-t border-line bg-white/55 px-8 backdrop-blur-2xl">
+    <footer className="relative z-20 flex h-[104px] shrink-0 items-center border-t border-line bg-card/55 px-8 backdrop-blur-2xl">
       <div className="grid w-full grid-cols-[minmax(190px,1fr)_minmax(320px,1.5fr)_minmax(150px,1fr)] items-center gap-6">
         {/* Now playing */}
         <div className="flex min-w-0 items-center gap-4">
           <div
             className={cn(
-              "relative grid size-[56px] shrink-0 place-items-center overflow-hidden rounded-[18px] border border-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_12px_24px_-16px_rgba(23,22,20,0.35)] transition-colors duration-500",
-              hasSong
-                ? "bg-[linear-gradient(145deg,#f8ead5_0%,#f0cfa4_55%,#e5ae72_100%)]"
-                : "bg-[linear-gradient(145deg,#efebe4_0%,#e2ddd4_55%,#d6d0c6_100%)]"
+              "relative grid size-[56px] shrink-0 place-items-center overflow-hidden rounded-[18px] border border-[var(--glass-border)] shadow-[inset_0_1px_0_var(--glass-highlight),0_12px_24px_-16px_rgba(0,0,0,0.45)] transition-colors duration-500",
+              hasSong ? "art-tile-active" : "art-tile"
             )}
           >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_22%,rgba(255,255,255,0.5),transparent_55%)]" />
@@ -69,7 +67,7 @@ export function PlayerDock() {
               aria-hidden="true"
               className={cn(
                 "relative size-[20px] transition-colors duration-500",
-                hasSong ? "text-ink/45" : "text-ink/30"
+                hasSong ? "text-primary-foreground" : "text-ink/35"
               )}
             />
           </div>

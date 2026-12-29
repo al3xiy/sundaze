@@ -17,7 +17,10 @@ function assertTrustedSender(event: IpcMainInvokeEvent, channel: string): void {
 export function registerHandler<TInput, TResult>(
   channel: string,
   schema: ZodType<TInput>,
-  handler: (input: TInput) => TResult | Promise<TResult>
+  handler: (
+    input: TInput,
+    event: IpcMainInvokeEvent
+  ) => TResult | Promise<TResult>
 ): void {
   ipcMain.removeHandler(channel)
   ipcMain.handle(channel, async (event, rawInput: unknown) => {
@@ -29,6 +32,6 @@ export function registerHandler<TInput, TResult>(
       throw new Error("Invalid request")
     }
 
-    return handler(parsed.data)
+    return handler(parsed.data, event)
   })
 }

@@ -34,7 +34,7 @@ export function Toaster() {
             key={toast.id}
             role="status"
             title={toast.message}
-            className="animate-toast-in flex max-w-full items-center gap-2.5 rounded-full border border-white/80 bg-white/90 px-5 py-2.5 text-[12.5px] font-light tracking-[0.01em] text-ink shadow-[0_18px_40px_-22px_rgba(23,22,20,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl"
+            className="animate-toast-in flex max-w-full items-center gap-2.5 rounded-full border border-line bg-popover/90 px-5 py-2.5 text-[12.5px] font-light tracking-[0.01em] text-ink shadow-[0_18px_40px_-22px_rgba(0,0,0,0.5),inset_0_1px_0_var(--glass-highlight)] backdrop-blur-xl"
           >
             <Icon
               aria-hidden="true"

@@ -301,7 +301,7 @@ function DeletePlaylistDialog({ playlistId }: { playlistId: number }) {
             type="button"
             onClick={() => void handleDelete()}
             disabled={submitting}
-            className="bg-destructive text-white shadow-[0_1px_1px_rgba(23,22,20,0.1),0_14px_30px_-18px_rgba(194,75,58,0.7)] hover:bg-[#ad3f30] focus-visible:ring-destructive/25"
+            className="bg-destructive text-destructive-foreground shadow-[0_1px_1px_rgba(0,0,0,0.12),0_14px_30px_-18px_rgba(0,0,0,0.55)] hover:brightness-105 focus-visible:ring-destructive/25"
           >
             {submitting ? "Deleting…" : "Delete playlist"}
           </Button>

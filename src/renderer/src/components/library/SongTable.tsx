@@ -92,7 +92,7 @@ export function SongTable({
             <div
               key={song.id}
               data-active={isActive ? "true" : undefined}
-              className="group relative transition-colors duration-300 ease-silk hover:bg-white/65 data-[active=true]:bg-white/80"
+              className="group relative transition-colors duration-300 ease-silk hover:bg-card/65 data-[active=true]:bg-card/80"
             >
               <button
                 type="button"

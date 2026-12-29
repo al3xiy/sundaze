@@ -26,12 +26,14 @@ function createMainWindow(): BrowserWindow {
     minHeight: 700,
     show: false,
     title: APP_NAME,
-    backgroundColor: "#f6f5f2",
+    // Matches the fallback theme (Black · Cyan · Magenta); the renderer syncs
+    // the actual colors for the active theme as soon as it mounts.
+    backgroundColor: "#0a0b0e",
     autoHideMenuBar: true,
     titleBarStyle: "hidden",
     titleBarOverlay: {
-      color: "#f6f5f2",
-      symbolColor: "#171614",
+      color: "#0a0b0e",
+      symbolColor: "#abeef9",
       height: 52,
     },
     webPreferences: {

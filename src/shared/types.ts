@@ -45,8 +45,15 @@ export interface AddSongResult {
  * The entire surface the renderer can reach in the main process.
  * Everything else (files, SQLite, protocol streaming) stays behind these calls.
  */
+export interface WindowTheme {
+  backgroundColor: string
+  symbolColor: string
+}
+
 export interface SundazeApi {
   getAppInfo: () => Promise<AppInfo>
+  /** Keeps the native window background and title-bar controls in sync with the active theme. */
+  setWindowTheme: (theme: WindowTheme) => Promise<void>
   library: {
     list: () => Promise<Song[]>
     /** Opens a native file picker. Resolves to null when the dialog is cancelled. */
