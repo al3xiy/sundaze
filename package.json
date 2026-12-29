@@ -1,7 +1,8 @@
 {
   "name": "sundaze",
   "productName": "Sundaze",
-  "version": "0.1.0",
+  "desktopName": "sundaze.desktop",
+  "version": "1.0.0",
   "description": "A quiet, offline music player for your local collection.",
   "author": "Sundaze",
   "license": "MIT",

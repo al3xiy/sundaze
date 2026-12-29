@@ -1,7 +1,14 @@
-import { RiAddLine } from "@remixicon/react"
+import {
+  RiFileMusicLine,
+  RiFolderMusicLine,
+  RiLoader4Line,
+} from "@remixicon/react"
 
+import { SongTable } from "@/components/library/SongTable"
 import { Button } from "@/components/ui/button"
+import { formatTotalDuration, pluralize } from "@/lib/format"
 import { useLibraryStore } from "@/stores/useLibraryStore"
+import { usePlayerStore } from "@/stores/usePlayerStore"
 
 function SunArtwork() {
   return (
@@ -22,6 +29,17 @@ function SunArtwork() {
 
 export function LibraryView() {
   const songs = useLibraryStore((state) => state.songs)
+  const importing = useLibraryStore((state) => state.importing)
+  const addFiles = useLibraryStore((state) => state.addFiles)
+  const addFolder = useLibraryStore((state) => state.addFolder)
+  const playQueue = usePlayerStore((state) => state.playQueue)
+
+  const totalDuration = songs.reduce(
+    (total, song) => total + (song.missing ? 0 : song.durationSeconds),
+    0
+  )
+  const isBusy = importing !== null
+  const hasSongs = songs.length > 0
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[1140px] flex-col px-10 pt-[62px] pb-4 xl:px-14">
@@ -40,15 +58,35 @@ export function LibraryView() {
           </p>
         </div>
 
-        <Button
-          type="button"
-          disabled
-          title="Adding music arrives in the next step"
-          className="mb-0.5 shrink-0"
-        >
-          <RiAddLine className="size-4" />
-          Add music
-        </Button>
+        <div className="mb-0.5 flex shrink-0 items-center gap-2.5">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => void addFolder()}
+            disabled={isBusy}
+            title="Add every MP3 inside a folder"
+          >
+            {importing === "folder" ? (
+              <RiLoader4Line className="size-4 animate-spin" />
+            ) : (
+              <RiFolderMusicLine className="size-4" />
+            )}
+            {importing === "folder" ? "Adding…" : "Add folder"}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => void addFiles()}
+            disabled={isBusy}
+            title="Add MP3 files"
+          >
+            {importing === "files" ? (
+              <RiLoader4Line className="size-4 animate-spin" />
+            ) : (
+              <RiFileMusicLine className="size-4" />
+            )}
+            {importing === "files" ? "Adding…" : "Add files"}
+          </Button>
+        </div>
       </header>
 
       <div
@@ -59,38 +97,52 @@ export function LibraryView() {
           All songs
         </span>
         <span className="text-[11.5px] font-light tracking-[0.03em] text-faint tabular-nums">
-          {songs.length} {songs.length === 1 ? "track" : "tracks"}
+          {songs.length} {pluralize(songs.length, "track")}
+          {hasSongs ? ` · ${formatTotalDuration(totalDuration)}` : ""}
         </span>
       </div>
 
-      <section
-        className="animate-rise relative mt-[18px] flex min-h-[290px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[30px] border border-white/80 bg-white/55 px-8 py-5 text-center shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm"
-        style={{ animationDelay: "170ms" }}
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 size-[400px] -translate-x-1/2 -translate-y-[62%] rounded-full bg-[radial-gradient(circle,rgba(244,207,151,0.26)_0%,rgba(244,207,151,0)_65%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
-        />
+      {hasSongs ? (
+        <section
+          className="animate-rise relative mt-[18px] overflow-hidden rounded-[30px] border border-white/80 bg-white/55 shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm"
+          style={{ animationDelay: "170ms" }}
+        >
+          <SongTable
+            songs={songs}
+            onPlay={(index) => playQueue(songs, index)}
+          />
+        </section>
+      ) : (
+        <section
+          className="animate-rise relative mt-[18px] flex min-h-[290px] flex-1 flex-col items-center justify-center overflow-hidden rounded-[30px] border border-white/80 bg-white/55 px-8 py-5 text-center shadow-[0_1px_1px_rgba(23,22,20,0.03),0_36px_70px_-48px_rgba(23,22,20,0.28)] backdrop-blur-sm"
+          style={{ animationDelay: "170ms" }}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 size-[400px] -translate-x-1/2 -translate-y-[62%] rounded-full bg-[radial-gradient(circle,rgba(244,207,151,0.26)_0%,rgba(244,207,151,0)_65%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+          />
 
-        <SunArtwork />
+          <SunArtwork />
 
-        <h2 className="relative mt-4 font-display text-[32px] leading-none font-extralight tracking-[-0.035em] text-ink">
-          Nothing here yet.
-        </h2>
-        <p className="relative mt-2.5 max-w-[440px] text-[13px] leading-[1.65] font-light tracking-[0.005em] text-muted-ink">
-          Add a few MP3s and they&apos;ll settle in right here. Sundaze plays
-          files from where they live — nothing is copied or uploaded.
-        </p>
+          <h2 className="relative mt-4 font-display text-[32px] leading-none font-extralight tracking-[-0.035em] text-ink">
+            Nothing here yet.
+          </h2>
+          <p className="relative mt-2.5 max-w-[450px] text-[13px] leading-[1.65] font-light tracking-[0.005em] text-muted-ink">
+            Add a few MP3s — or drag files and folders onto this window — and
+            they&apos;ll settle in right here. Sundaze plays them from where
+            they live; nothing is copied or sent anywhere.
+          </p>
 
-        <div className="relative mt-4 inline-flex items-center gap-2.5 rounded-full border border-line bg-white/70 px-4 py-1.5 text-[9.5px] font-medium tracking-[0.22em] text-muted-ink uppercase">
-          <span className="size-1 rounded-full bg-sun" />
-          MP3 · Local only
-        </div>
-      </section>
+          <div className="relative mt-4 inline-flex items-center gap-2.5 rounded-full border border-line bg-white/70 px-4 py-1.5 text-[9.5px] font-medium tracking-[0.22em] text-muted-ink uppercase">
+            <span className="size-1 rounded-full bg-sun" />
+            MP3 · Local only
+          </div>
+        </section>
+      )}
     </div>
   )
 }
